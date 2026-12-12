@@ -1,0 +1,296 @@
+---
+/**
+ * src/pages/mediation-videos.astro  →  /mediation-videos/
+ * ---------------------------------------------------------------------------
+ * MEDIATION VIDEOS
+ * Target keyword: "mediation videos" (+ "mediation video production services")
+ * Secondary:      settlement presentation video, mediation video for
+ *                 personal injury, settlement negotiation video
+ *
+ * All original WordPress copy and FAQs are preserved (ORIGINAL). NEW adds a
+ * comparison table (mediation vs. day in the life vs. settlement documentary)
+ * and a mediation-deadline timeline section.
+ * Schema: Service + FAQPage.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Split from '@/components/sections/Split.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import CTABanner from '@/components/sections/CTABanner.astro';
+import FAQ from '@/components/sections/FAQ.astro';
+import EbookPromo from '@/components/sections/EbookPromo.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import YouTube from '@/components/ui/YouTube.astro';
+import { MEDIATION_FAQS } from '@/data/faqs';
+import { VIDEOS } from '@/data/videos';
+import { serviceSchema, faqSchema } from '@/lib/schema';
+import crewImg from '@/assets/images/day-in-the-life-services.jpg';
+import filmCrew from '@/assets/images/film-crew.webp';
+import posterImg from '@/assets/images/about-acr-video-poster.webp';
+
+const path = '/mediation-videos/';
+const title = 'Mediation Videos for Personal Injury Attorneys | ACR';
+const description =
+  'Mediation video production for personal injury attorneys. Concise, persuasive case presentations that help mediators and adjusters see the full value of your claim.';
+
+const schema = [
+  serviceSchema({
+    path,
+    name: 'Mediation Video Production Services',
+    serviceType: 'Mediation video production',
+    description:
+      'Strategic mediation videos that combine case summaries, testimony excerpts, injury explanations and exhibits into a concise visual narrative for mediation and settlement negotiations.',
+    offers: ['Mediation videos', 'Settlement presentations', 'Deposition quote extraction', 'Witness interviews'],
+  }),
+  faqSchema(path, MEDIATION_FAQS),
+];
+
+const COMPARE = [
+  { label: 'Primary purpose', ditl: 'Show daily limitations and care needs', med: 'Present the whole case story concisely', doc: 'Tell the full human story with verified context' },
+  { label: 'Typical content', ditl: 'Real routines, therapy, caregiving', med: 'Timeline, testimony excerpts, exhibits, injury explanation', doc: 'Daily life, interviews, family impact, history' },
+  { label: 'Typical length', ditl: '8–20 minutes', med: '10–25 minutes', doc: 'Full production film' },
+  { label: 'Best used', ditl: 'Demand package, mediation, trial', med: 'Mediation and settlement conferences', doc: 'Catastrophic and high-value claims' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Mediation Videos', path }]}
+  hero={{
+    eyebrow: 'Mediation Video Production Services',
+    title: 'Mediation Videos',
+    subtitle: 'Powerful visual presentations for mediation and settlement negotiations.',
+  }}
+  schema={schema}
+>
+  <!-- ORIGINAL: intro -->
+  <Split eyebrow="Mediation Video Production Services" title="Powerful Visual Presentations for Mediation and Settlement Negotiations">
+    <p>
+      In many cases, the outcome of a legal dispute is determined long before a courtroom trial ever begins. Mediation and settlement
+      negotiations are often where the most important decisions are made.
+    </p>
+    <p>
+      A professionally produced mediation video can communicate the key facts of a case quickly, clearly, and persuasively, helping
+      mediators, insurance adjusters, and opposing counsel fully understand the impact of the injuries and damages involved.
+    </p>
+    <p>
+      ACR Video Productions creates strategic mediation videos designed to strengthen your case presentation and help decision-makers
+      clearly see the human and factual elements behind the claim. A well-crafted mediation video can compress hours of testimony,
+      documentation, and expert explanation into a concise visual narrative that is easier to understand and far more memorable than
+      written materials alone.
+    </p>
+    <Fragment slot="media">
+      <YouTube video={VIDEOS.intro} poster={posterImg} />
+    </Fragment>
+  </Split>
+
+  <!-- ORIGINAL: what is a mediation video -->
+  <Split eyebrow="Definition" title="What Is a Mediation Video?" ivory reverse>
+    <p>
+      A mediation video is a professionally produced case presentation used during settlement negotiations or mediation sessions. These
+      videos combine key case elements, such as testimony, documentation, visuals, and narrative explanation, into a structured video
+      format that clearly communicates liability, damages, and the real-world impact of the case.
+    </p>
+    <p>
+      Unlike <a href="/day-in-the-life-video-production-services/">Day-in-the-Life videos</a>, which focus primarily on documenting a
+      person’s daily limitations, mediation videos are designed to present the entire case story in a concise and strategic format.
+    </p>
+    <p>They often include a combination of:</p>
+    <ul class="checklist">
+      <li>Case summaries and timelines</li>
+      <li>Interview segments or testimony excerpts</li>
+      <li>Visual explanations of injuries or damages</li>
+      <li>Supporting images, documents, or exhibits</li>
+      <li>Carefully structured narrative storytelling</li>
+    </ul>
+    <p>
+      The result is a compelling case presentation that helps mediators and opposing parties understand the facts and consequences of
+      the case more quickly and clearly.
+    </p>
+    <Fragment slot="media">
+      <figure class="fig">
+        <Image src={crewImg} alt="Mediation video production: ACR camera operator filming a case interview" widths={[480, 623]} sizes="(max-width: 900px) 100vw, 560px" />
+        <figcaption>Mediation videos that produce results.</figcaption>
+      </figure>
+    </Fragment>
+  </Split>
+
+  <!-- ORIGINAL: why effective -->
+  <Split eyebrow="Why It Works" title="Why Mediation Videos Are So Effective">
+    <p>
+      Legal decision-makers are often reviewing large volumes of information during settlement negotiations. Written reports,
+      depositions, and medical records can be difficult to absorb quickly. A mediation video presents the key points in a format that is
+      structured, visual, and emotionally impactful without sacrificing accuracy.
+    </p>
+    <p>A strong mediation video can help:</p>
+    <ul class="checklist">
+      <li>Clarify complex facts and timelines</li>
+      <li>Humanize the injured party and their experience</li>
+      <li>Present damages in a clear, organized format</li>
+      <li>Reinforce expert testimony and documentation</li>
+      <li>Keep decision-makers engaged and focused</li>
+    </ul>
+    <p>
+      By combining visuals, narrative structure, and verified information, mediation videos help ensure the most important aspects of the
+      case are fully understood.
+    </p>
+    <Fragment slot="media">
+      <YouTube video={VIDEOS.sample} />
+    </Fragment>
+  </Split>
+
+  <!-- NEW: comparison table -->
+  <section class="section section--ivory">
+    <div class="container">
+      <SectionHead
+        eyebrow="Compare"
+        title="Mediation Video vs. Day in the Life Video vs. Settlement Documentary"
+        intro="Not sure which production fits your case? Here is how they differ. Many cases use more than one."
+      />
+      <div class="table-wrap reveal">
+        <table class="compare">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Feature</span></th>
+              <th scope="col"><a href="/mediation-videos/">Mediation Video</a></th>
+              <th scope="col"><a href="/day-in-the-life-video-production-services/">Day in the Life Video</a></th>
+              <th scope="col"><a href="/settlement-documentaries/">Settlement Documentary</a></th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              COMPARE.map((r) => (
+                <tr>
+                  <th scope="row">{r.label}</th>
+                  <td>{r.med}</td>
+                  <td>{r.ditl}</td>
+                  <td>{r.doc}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORIGINAL: strategic case presentation -->
+  <Split eyebrow="Strategy" title="Strategic Case Presentation for Attorneys" reverse>
+    <p>
+      Every mediation video is produced with the attorney’s case strategy in mind. Our team works closely with legal counsel to determine
+      what information should be presented, how the story should be structured, and what visuals will best support the argument.
+    </p>
+    <p>
+      The goal is not simply to document information, but to organize it into a clear narrative that helps mediators and opposing counsel
+      evaluate the case more effectively.
+    </p>
+    <p>Our production approach emphasizes:</p>
+    <ul class="checklist">
+      <li>Accurate representation of facts</li>
+      <li>Clear narrative structure</li>
+      <li>Professional presentation quality</li>
+      <li>Strategic pacing and organization</li>
+      <li>Respectful and credible storytelling</li>
+    </ul>
+    <p>
+      This approach allows attorneys to present the strongest version of their case during mediation without overwhelming the audience
+      with excessive documentation.
+    </p>
+    <Fragment slot="media">
+      <Image src={filmCrew} alt="Professional film crew producing a mediation video on location" widths={[400, 600]} sizes="(max-width: 900px) 100vw, 480px" class="tall" />
+    </Fragment>
+  </Split>
+
+  <!-- ORIGINAL: what it may include -->
+  <Split eyebrow="Components" title="What a Mediation Video May Include" ivory>
+    <p>
+      Every case is different, but mediation videos commonly include a combination of elements designed to present the full story behind
+      the dispute.
+    </p>
+    <p>Possible components include:</p>
+    <ul class="checklist">
+      <li>A structured case overview</li>
+      <li>Injury or damages explanation</li>
+      <li>Interview segments or testimony excerpts</li>
+      <li>Visual evidence or documentation</li>
+      <li>Scene or environment footage when relevant</li>
+      <li>Expert commentary or supporting context</li>
+    </ul>
+    <p>
+      These elements are carefully edited into a concise video presentation that communicates the key aspects of the case in a clear and
+      persuasive manner.
+    </p>
+  </Split>
+
+  <!-- ORIGINAL: three closing sections, presented as a 3-column band -->
+  <section class="section section--navy">
+    <div class="container grid grid--3 closers">
+      <article class="reveal">
+        <h2>Professional Production That Supports Credibility</h2>
+        <p>
+          In legal matters, credibility is critical. Poorly produced video can weaken the impact of an otherwise strong case. Our team uses
+          professional cameras, audio equipment, lighting, and post-production workflows to ensure that every mediation video meets a high
+          production standard.
+        </p>
+        <p>
+          The goal is to create a polished, professional presentation that enhances the clarity and credibility of the case without
+          distracting from the facts.
+        </p>
+        <p>
+          Our team’s background in investigation, litigation support, and professional film production provides a unique combination of
+          skills that helps us present legal narratives effectively.
+        </p>
+      </article>
+      <article class="reveal" style="--delay:120ms">
+        <h2>Nationwide Mediation Video Production</h2>
+        <p>
+          ACR Video Productions works with law firms across the United States to produce mediation and settlement presentation videos. Our
+          production team coordinates closely with legal teams to schedule filming, gather necessary materials, and complete editing in time
+          for mediation deadlines.
+        </p>
+        <p>
+          Whether the case involves complex injuries, detailed documentation, or multiple parties, we help attorneys transform their case
+          information into a compelling visual presentation.
+        </p>
+      </article>
+      <article class="reveal" style="--delay:240ms">
+        <h2>Supporting Successful Case Resolution</h2>
+        <p>
+          The purpose of a mediation video is not simply to inform; it is to help decision-makers clearly understand the strength and impact
+          of the case. When mediators, adjusters, and opposing counsel can quickly see the full picture, negotiations often become more
+          productive and focused.
+        </p>
+        <p>
+          By presenting the facts in a clear and persuasive format, mediation videos can help attorneys communicate the true value of a case
+          more effectively.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <Testimonials />
+  <CTABanner title="Mediation date on the calendar?" text="Tell us your deadline. We’ll plan filming and editing backward from it so your video is ready, reviewed and polished before you walk in." />
+  <FAQ faqs={MEDIATION_FAQS} title="Mediation Video FAQs" />
+  <EbookPromo />
+</BaseLayout>
+
+<style>
+  .fig { margin: 0; }
+  .fig figcaption { text-align: center; font-family: var(--font-serif); font-style: italic; color: var(--muted); margin-top: 0.85rem; }
+  .split-media :global(.tall), :global(.tall) { max-height: 560px; object-fit: cover; }
+
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); background: var(--white); }
+  .compare { width: 100%; border-collapse: collapse; min-width: 720px; font-size: var(--fs-sm); }
+  .compare th, .compare td { padding: 1.1rem 1.25rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .compare thead th { background: var(--navy-800); color: var(--white); font-family: var(--font-serif); font-size: 1.1rem; }
+  .compare thead a { color: var(--white); text-decoration: none; }
+  .compare thead a:hover { color: var(--gold-400); }
+  .compare tbody th { color: var(--ink); width: 18%; background: var(--ivory); }
+  .compare tbody tr:last-child > * { border-bottom: 0; }
+  .compare td:nth-child(2) { background: rgb(201 164 92 / 0.07); }
+
+  .closers h2 { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem); }
+  .closers p { color: #b8c2d3; font-size: var(--fs-sm); }
+</style>

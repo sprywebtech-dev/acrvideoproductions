@@ -1,0 +1,71 @@
+---
+/**
+ * src/components/popups/Modal.astro
+ * ---------------------------------------------------------------------------
+ * Accessible popup shell built on the native <dialog> element (keyboard
+ * focus trapping, Esc-to-close and screen-reader support come free).
+ *
+ * Open a modal from any button/link with:   data-open-popup="<id>"
+ * Close it with any element inside having:  data-close-popup
+ * Logic lives in src/scripts/popups.ts.
+ *
+ * Props:
+ *   id         unique id, referenced by data-open-popup
+ *   label      accessible name for screen readers
+ *   size       'md' (forms) or 'lg' (e-book popup)
+ *   trigger    optional auto-open rule, e.g. "scroll:85" = open after the
+ *              visitor scrolls 85% of the page
+ *   frequency  days to wait before auto-opening again after dismissal
+ * ---------------------------------------------------------------------------
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  size?: 'md' | 'lg';
+  trigger?: string;
+  frequency?: number;
+  variant?: 'light' | 'dark';
+}
+const { id, label, size = 'md', trigger, frequency = 7, variant = 'light' } = Astro.props;
+---
+
+<dialog
+  id={id}
+  class:list={['modal', `modal--${size}`, `modal--${variant}`]}
+  aria-label={label}
+  data-popup
+  data-trigger={trigger}
+  data-frequency={frequency}
+>
+  <div class="modal-body">
+    <button type="button" class="modal-close" data-close-popup aria-label="Close popup">
+      <Icon name="close" />
+    </button>
+    <slot />
+  </div>
+</dialog>
+
+<style>
+  .modal {
+    border: 0; padding: 0; border-radius: var(--radius-lg); width: min(92vw, 560px);
+    max-height: 92vh; box-shadow: var(--shadow-lg); background: var(--white); color: var(--text);
+    overflow: auto;
+  }
+  .modal--lg { width: min(94vw, 980px); }
+  .modal--dark { background: var(--navy-900); color: #cdd5e1; }
+  .modal::backdrop { background: rgb(5 15 31 / 0.75); backdrop-filter: blur(4px); }
+  .modal[open] { animation: modal-in 0.35s var(--ease); }
+  .modal[open]::backdrop { animation: fade-in 0.35s ease; }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  .modal-body { position: relative; padding: clamp(1.75rem, 4vw, 2.75rem); }
+  .modal-close {
+    position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2; width: 42px; height: 42px; border-radius: 50%;
+    display: grid; place-items: center; border: 0; cursor: pointer; background: rgb(11 31 58 / 0.06); color: var(--ink);
+  }
+  .modal--dark .modal-close { background: rgb(255 255 255 / 0.1); color: var(--white); }
+  .modal-close:hover { background: var(--gold-500); color: var(--navy-900); }
+</style>

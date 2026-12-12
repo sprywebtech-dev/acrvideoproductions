@@ -1,0 +1,73 @@
+---
+/**
+ * src/pages/blog/index.astro  →  /blog/
+ * ---------------------------------------------------------------------------
+ * BLOG INDEX: "Insights & Articles". Lists every published post from
+ * src/content/blog/ (newest first). Add posts by creating Markdown files
+ * there (instructions in src/content.config.ts).
+ * Target keyword: "day in the life video" informational searches.
+ * ---------------------------------------------------------------------------
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getPosts, formatDate, readingTime } from '@/lib/blog';
+import { absUrl } from '@/lib/schema';
+
+const posts = await getPosts();
+const path = '/blog/';
+
+const schema = [
+  {
+    '@type': 'ItemList',
+    itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(`/blog/${p.id}/`), name: p.data.title })),
+  },
+];
+---
+
+<BaseLayout
+  title="Day in the Life Video Insights for Attorneys | ACR Blog"
+  description="Articles for personal injury attorneys on day in the life videos, mediation videos, admissibility and using storytelling to maximize settlements."
+  breadcrumbs={[{ name: 'Insights & Articles', path }]}
+  hero={{
+    eyebrow: 'Insights & Articles',
+    title: 'Insights for Personal Injury Attorneys',
+    subtitle: 'Practical guidance on day in the life videos, mediation videos and the storytelling that moves settlement numbers.',
+  }}
+  pageType="CollectionPage"
+  schema={schema}
+>
+  <section class="section">
+    <div class="container">
+      <div class="grid grid--3">
+        {
+          posts.map((p) => (
+            <article class="card card--hover post">
+              <p class="post-meta">
+                <span>{p.data.category}</span> · <time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time> ·{' '}
+                {readingTime(p.body)} min read
+              </p>
+              <h2>
+                <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+              </h2>
+              <p>{p.data.description}</p>
+              <a class="post-more" href={`/blog/${p.id}/`} aria-hidden="true" tabindex="-1">
+                Read article <Icon name="arrow" size={16} />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .post { display: flex; flex-direction: column; }
+  .post-meta { font-size: var(--fs-xs); color: var(--muted); margin-bottom: 0.75rem; }
+  .post-meta span { color: var(--gold-600); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
+  h2 { font-size: 1.35rem; }
+  h2 a { color: var(--ink); text-decoration: none; }
+  h2 a:hover { color: var(--navy-600); }
+  .post > p:not(.post-meta) { color: var(--muted); font-size: var(--fs-sm); }
+  .post-more { margin-top: auto; padding-top: 1rem; display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 600; font-size: var(--fs-sm); text-decoration: none; color: var(--navy-700); }
+</style>

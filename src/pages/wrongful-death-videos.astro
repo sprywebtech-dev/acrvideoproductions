@@ -1,0 +1,133 @@
+---
+/**
+ * src/pages/wrongful-death-videos.astro  →  /wrongful-death-videos/
+ * ---------------------------------------------------------------------------
+ * WRONGFUL DEATH VIDEOS (NEW PAGE)
+ * Target keyword: "wrongful death video" (+ "wrongful death video for litigation")
+ * Secondary:      wrongful death settlement video, loss of consortium video,
+ *                 wrongful death documentary
+ *
+ * Why this page exists: a competitor ranks a dedicated wrongful death video
+ * page, and wrongful death is a high-value case type that the day in the life
+ * format can't cover (the injured person can't be filmed).
+ * NOTE: avoid the phrase "Life After Loss", a competitor's trademark.
+ * CLIENT REVIEW: confirm ACR offers each service listed here (e.g. photo and
+ * home video restoration) before launch.
+ * Schema: Service + FAQPage.
+ * ---------------------------------------------------------------------------
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Split from '@/components/sections/Split.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import CTABanner from '@/components/sections/CTABanner.astro';
+import FAQ from '@/components/sections/FAQ.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import YouTube from '@/components/ui/YouTube.astro';
+import { WRONGFUL_DEATH_FAQS } from '@/data/faqs';
+import { VIDEOS } from '@/data/videos';
+import { serviceSchema, faqSchema } from '@/lib/schema';
+import posterImg from '@/assets/images/about-acr-video-poster.webp';
+
+const path = '/wrongful-death-videos/';
+const title = 'Wrongful Death Videos for Litigation & Settlement | ACR';
+const description =
+  'Wrongful death videos that show who your client’s loved one was and what the family lost. Respectful, documentary-style productions for mediation and trial.';
+
+const schema = [
+  serviceSchema({
+    path,
+    name: 'Wrongful Death Video Production',
+    serviceType: 'Wrongful death video for litigation',
+    description:
+      'Documentary-style wrongful death videos built from family interviews, photographs and home video that communicate loss of companionship, guidance and support for settlement negotiations and trial.',
+    offers: ['Wrongful death videos', 'Family and friend interviews', 'Photo and home video restoration', 'Mediation and trial edits'],
+  }),
+  faqSchema(path, WRONGFUL_DEATH_FAQS),
+];
+
+const ELEMENTS = [
+  { title: 'Who They Were', text: 'Character, values, humor and habits, told by the people who knew them best.' },
+  { title: 'The Role They Filled', text: 'Provider, parent, caregiver, mentor: the specific support the family no longer has.' },
+  { title: 'The Future That Was Lost', text: 'Graduations, weddings, grandchildren and retirement plans that won’t happen.' },
+  { title: 'Life Since the Loss', text: 'How the household, children’s lives and finances have changed, documented carefully and honestly.' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={[
+    { name: 'Day In The Life Videos', path: '/day-in-the-life-video-production-services/' },
+    { name: 'Wrongful Death Videos', path },
+  ]}
+  hero={{
+    eyebrow: 'Wrongful Death Litigation',
+    title: 'Wrongful Death Videos for Litigation',
+    subtitle: 'When your client’s loved one can no longer speak for themselves, we help their family tell the story of the life that was lost.',
+  }}
+  schema={schema}
+>
+  <Split eyebrow="Telling the Whole Story" title="Show Decision-Makers the Person Behind the Claim">
+    <p>
+      In a wrongful death case, damages such as loss of companionship, guidance, care and financial support are real but hard to
+      quantify on paper. A <strong>wrongful death video</strong> gives the adjuster, mediator or jury what a spreadsheet cannot: a clear
+      sense of who this person was and what their absence means to the people left behind.
+    </p>
+    <p>
+      ACR Video Productions brings the same investigative discipline and documentary craft we use in our{' '}
+      <a href="/settlement-documentaries/">settlement documentaries</a> to wrongful death matters. We work closely with counsel to
+      build a narrative that supports the damages theory of the case, produced with the restraint and credibility that serious claims
+      require.
+    </p>
+    <ul class="checklist">
+      <li>Interviews with spouses, children, parents, friends and coworkers</li>
+      <li>Restored family photographs and home video</li>
+      <li>Documentation of the family’s life since the loss</li>
+      <li>Mediation cuts and trial-conscious versions</li>
+    </ul>
+    <Fragment slot="media">
+      <YouTube video={VIDEOS.intro} poster={posterImg} />
+    </Fragment>
+  </Split>
+
+  <section class="section section--navy">
+    <div class="container">
+      <SectionHead eyebrow="Narrative Structure" title="What a Wrongful Death Video Covers" />
+      <div class="grid grid--4">
+        {
+          ELEMENTS.map((e, i) => (
+            <article class="el reveal" style={`--delay:${i * 100}ms`}>
+              <span class="el-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{e.title}</h3>
+              <p>{e.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Split eyebrow="Our Approach" title="Respectful With Families. Credible With Adjusters." ivory>
+    <p>
+      Families are grieving, and our team treats every interview accordingly. We explain the process in advance, keep crews small,
+      schedule around the family’s needs and never script what anyone says. That same restraint makes the finished video more persuasive:
+      decision-makers trust authentic testimony far more than melodrama.
+    </p>
+    <p>
+      Our team includes former State Troopers, civil litigation investigators and experienced film producers. We understand how cases
+      are evaluated, and we produce every wrongful death video to be accurate, clear and remembered.
+    </p>
+    <a class="btn btn--navy" href="#acr-footer-contact">Discuss a Wrongful Death Case</a>
+  </Split>
+
+  <Testimonials />
+  <CTABanner title="Handling a wrongful death claim?" text="Talk with us confidentially about the family, the timeline and your mediation or trial date." />
+  <FAQ faqs={WRONGFUL_DEATH_FAQS} title="Wrongful Death Video FAQs" />
+</BaseLayout>
+
+<style>
+  .el { padding: 1.75rem; border-radius: var(--radius); border: 1px solid rgb(255 255 255 / 0.1); background: rgb(255 255 255 / 0.03); }
+  .el-num { font-family: var(--font-serif); font-size: 2rem; color: var(--gold-400); font-weight: 700; display: block; margin-bottom: 0.5rem; }
+  .el h3 { font-size: 1.2rem; }
+  .el p { color: #b8c2d3; font-size: var(--fs-sm); }
+</style>

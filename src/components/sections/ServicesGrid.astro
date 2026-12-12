@@ -1,0 +1,65 @@
+---
+/**
+ * src/components/sections/ServicesGrid.astro
+ * ---------------------------------------------------------------------------
+ * "Full-Service Legal Video Production": grid of service cards.
+ * Data: SERVICES in src/data/services.ts. Cards with an `href` link to
+ * their dedicated page (good for internal linking / SEO).
+ * ---------------------------------------------------------------------------
+ */
+import { SERVICES } from '@/data/services';
+import Icon from '@/components/ui/Icon.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
+  id?: string;
+  ivory?: boolean;
+}
+const {
+  eyebrow = 'What We Do',
+  title = 'Full-Service Legal Video Production',
+  intro = 'We perform the mediation prep work that high-end law firms do themselves, but we do it better, faster, and it’s billable to your client.',
+  id = 'services',
+  ivory = false,
+} = Astro.props;
+---
+
+<section class:list={['section', { 'section--ivory': ivory }]} id={id}>
+  <div class="container">
+    <SectionHead eyebrow={eyebrow} title={title} intro={intro} />
+    <div class="grid grid--3">
+      {
+        SERVICES.map((s, i) => (
+          <article class="card card--hover service reveal" style={`--delay:${(i % 3) * 100}ms`}>
+            <span class="service-icon"><Icon name={s.icon} size={26} /></span>
+            <h3>{s.href ? <a href={s.href}>{s.title}</a> : s.title}</h3>
+            <p>{s.summary}</p>
+            <ul class="checklist">{s.bullets.map((b) => <li>{b}</li>)}</ul>
+            {s.href && (
+              <a class="service-more" href={s.href} aria-hidden="true" tabindex="-1">
+                Learn more <Icon name="arrow" size={16} />
+              </a>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .service { display: flex; flex-direction: column; }
+  .service-icon {
+    width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 1.25rem;
+    background: linear-gradient(135deg, var(--navy-800), var(--navy-600)); color: var(--gold-400);
+  }
+  h3 a { color: inherit; text-decoration: none; }
+  h3 a:hover { color: var(--navy-600); }
+  .service p { color: var(--muted); }
+  .checklist { font-size: var(--fs-sm); margin-bottom: 1.25rem; }
+  .service-more { margin-top: auto; display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; font-size: var(--fs-sm); text-decoration: none; color: var(--navy-700); }
+  .service-more:hover { color: var(--gold-600); gap: 0.6rem; }
+</style>

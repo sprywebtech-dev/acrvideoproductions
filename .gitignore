@@ -1,0 +1,24 @@
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+
+# Environment / secrets (never commit these)
+.env
+.env.*
+!.env.example
+public/forms/config.local.php
+
+# Original WordPress exports (kept locally for reference only; contain form submissions)
+exports/
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

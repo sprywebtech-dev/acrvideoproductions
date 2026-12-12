@@ -1,0 +1,80 @@
+---
+/**
+ * src/components/popups/BoxOfficeVerdictPopup.astro
+ * ---------------------------------------------------------------------------
+ * The "Box Office Verdict" e-book download popup (from the old site's footer).
+ *
+ * BEHAVIOR
+ *  - Opens automatically when a visitor scrolls 85% down any page
+ *    (same trigger as the WordPress version: trigger="scroll:85").
+ *  - After it is closed it won't auto-open again for 7 days (frequency={7}),
+ *    so returning visitors aren't nagged. Buttons with
+ *    data-open-popup="ebook" can still open it at any time.
+ *  - The promo video only loads when the popup opens (preload="none"),
+ *    so it costs nothing on page load.
+ *
+ * FILES (in /public/media):
+ *  - box-office-verdict.pdf          the e-book
+ *  - box-office-verdict.mp4          promo video
+ *  - box-office-verdict-poster.webp  video poster frame
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import Modal from './Modal.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { SITE } from '@/config/site';
+import cover from '@/assets/images/box-office-verdict-bookcover.png';
+---
+
+<Modal id="ebook" label="Free e-book: Box Office Verdict" size="lg" trigger="scroll:85" frequency={7} variant="dark">
+  <div class="ebook-grid">
+    <div class="ebook-copy">
+      <p class="eyebrow">Free E-Book for Trial Lawyers</p>
+      <h2>Discover Our Exact Formula for Maximizing Settlements</h2>
+      <p>
+        <strong>Box Office Verdict: Build Your Case Like a Movie</strong> by Jay Russell and Michael DeLon shows how to use
+        Hollywood’s 7-figure storytelling framework to win larger settlements.
+      </p>
+      <div class="ebook-video">
+        <video
+          controls
+          playsinline
+          preload="none"
+          poster="/media/box-office-verdict-poster.webp"
+          width="600"
+          height="338"
+          data-popup-video
+        >
+          <source src="/media/box-office-verdict.mp4" type="video/mp4" />
+          Your browser does not support embedded video.
+        </video>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--lg" href={SITE.ebookPdf} download data-ebook-download>
+          <Icon name="download" /> Download Box Office Verdict Now
+        </a>
+        <a class="more" href="/box-office-verdict/">Learn more about the book <Icon name="arrow" size={16} /></a>
+      </div>
+    </div>
+    <a class="ebook-cover" href={SITE.ebookPdf} download aria-label="Download the Box Office Verdict e-book (PDF)" data-ebook-download>
+      <Image src={cover} alt="Box Office Verdict: Build Your Case Like a Movie, book cover" width={300} />
+    </a>
+  </div>
+</Modal>
+
+<style>
+  .ebook-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  h2 { color: var(--white); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); }
+  .ebook-copy p { color: #c7d0dd; }
+  .ebook-copy strong { color: var(--white); }
+  .ebook-video { margin: 1.25rem 0 1.5rem; border-radius: var(--radius); overflow: hidden; background: #000; aspect-ratio: 16 / 9; }
+  .ebook-video video { width: 100%; height: 100%; object-fit: cover; }
+  .more { color: var(--gold-400); display: inline-flex; gap: 0.4rem; align-items: center; font-size: var(--fs-sm); text-decoration: none; }
+  .more:hover { color: var(--white); }
+  .ebook-cover { display: block; transition: transform 0.4s var(--ease); filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.5)); }
+  .ebook-cover:hover { transform: translateY(-6px) rotate(-1deg); }
+  @media (max-width: 760px) {
+    .ebook-grid { grid-template-columns: 1fr; }
+    .ebook-cover { order: -1; max-width: 150px; margin-inline: auto; }
+  }
+</style>

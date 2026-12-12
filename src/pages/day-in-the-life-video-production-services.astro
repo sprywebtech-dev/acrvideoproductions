@@ -1,0 +1,322 @@
+---
+/**
+ * src/pages/day-in-the-life-video-production-services.astro
+ *   →  /day-in-the-life-video-production-services/
+ * ---------------------------------------------------------------------------
+ * DAY IN THE LIFE VIDEO PRODUCTION SERVICES (primary money page)
+ * Target keyword: "day in the life video production services"
+ * Secondary:      day in the life video, personal injury day in the life
+ *                 video, legal day in the life video, admissibility
+ * Menu text:      "Day In The Life Videos"
+ *
+ * Original WordPress copy is preserved (sections marked ORIGINAL);
+ * sections marked NEW were added for SEO depth and competitor gaps
+ * (case types, what we document, filming day, admissibility).
+ * Schema: Service + FAQPage + VideoObject.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Split from '@/components/sections/Split.astro';
+import ServicesGrid from '@/components/sections/ServicesGrid.astro';
+import ProcessSteps from '@/components/sections/ProcessSteps.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import CTABanner from '@/components/sections/CTABanner.astro';
+import FAQ from '@/components/sections/FAQ.astro';
+import LatestPosts from '@/components/sections/LatestPosts.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import YouTube from '@/components/ui/YouTube.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { CASE_TYPES } from '@/data/services';
+import { DITL_FAQS } from '@/data/faqs';
+import { VIDEOS } from '@/data/videos';
+import { serviceSchema, faqSchema } from '@/lib/schema';
+import crewImg from '@/assets/images/day-in-the-life-services.jpg';
+import posterImg from '@/assets/images/about-acr-video-poster.webp';
+
+const path = '/day-in-the-life-video-production-services/';
+const title = 'Day in the Life Video Production Services for Attorneys | ACR';
+const description =
+  'Court-aware day in the life video production services for personal injury attorneys. Settlement documentaries that maximize case value, filmed nationwide.';
+
+const schema = [
+  serviceSchema({
+    path,
+    name: 'Day in the Life Video Production Services',
+    serviceType: 'Day in the life video production',
+    description:
+      'Professionally produced day in the life videos and settlement documentaries that show how an injury affects a person’s daily activities, care needs and quality of life, for use in mediation, settlement negotiations and trial.',
+    offers: [
+      'Day in the life videos',
+      'Settlement documentaries',
+      'Caregiver and family interviews',
+      'Witness location and interviews',
+      'Trial-ready video formats',
+    ],
+  }),
+  faqSchema(path, DITL_FAQS),
+];
+
+/* NEW: what a day in the life video documents */
+const DOCUMENTS = [
+  { icon: 'users', title: 'Mobility & Transfers', text: 'Getting in and out of bed, wheelchairs, vehicles and showers, and how much help each step requires.' },
+  { icon: 'heart', title: 'Personal Care', text: 'Bathing, dressing, toileting, feeding and grooming: the private routines that show true loss of independence.' },
+  { icon: 'folder', title: 'Medical Treatment', text: 'Therapies, medications, wound care, equipment and appointments that make up the patient’s daily regimen.' },
+  { icon: 'map', title: 'Home & Environment', text: 'Ramps, lifts, modified bathrooms and the barriers that remain, tying the life care plan to real spaces.' },
+  { icon: 'clock', title: 'Caregiving Burden', text: 'Who provides care, how often, and at what cost to the caregiver’s own health, work and family.' },
+  { icon: 'camera', title: 'Lost Activities', text: 'Work, hobbies, parenting, faith and community life: what the injured person did before and can’t do now.' },
+];
+
+/* NEW: filming day expectations */
+const FILMING_DAY = [
+  { title: 'Planning call with counsel', text: 'We review the demand, medical records and life care plan with your team and agree on what must be documented.' },
+  { title: 'Family preparation', text: 'We explain the process to the client and caregivers, answer questions and schedule around therapies and rest.' },
+  { title: 'Small, respectful crew', text: 'A compact professional crew films one to two days, typically in the home and at treatment or community locations.' },
+  { title: 'Edit & attorney review', text: 'We edit to a clear narrative, deliver a draft for your review, and finalize in the formats you need for mediation or trial.' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Day In The Life Video Production Services', path }]}
+  hero={{
+    eyebrow: 'Day in the Life Videos',
+    title: 'Day In The Life Video Production Services',
+    subtitle:
+      'Settlement-ready day in the life videos that show adjusters, mediators and juries the real cost of your client’s injuries, produced by a team that understands both evidence and storytelling.',
+  }}
+  schema={schema}
+>
+  <!-- ORIGINAL: Built for mediation, settlement and trial -->
+  <Split eyebrow="Litigation Strategy" title="Built for Mediation, Settlement, and Trial Strategy">
+    <p>Our videos are developed with litigation strategy in mind. Every production is designed to:</p>
+    <ul class="checklist">
+      <li>Communicate damages efficiently and credibly</li>
+      <li>Reduce ambiguity around functional limitations</li>
+      <li>Help adjusters, mediators, and juries understand real-world impact</li>
+      <li>Support expert testimony and legal arguments</li>
+      <li>Save attorney time by compressing days of testimony into minutes of visual clarity</li>
+    </ul>
+    <p>In many cases, our productions help drive resolution before trial by making the facts and consequences unmistakably clear.</p>
+    <Fragment slot="media">
+      <YouTube video={VIDEOS.sample} schema />
+    </Fragment>
+  </Split>
+
+  <!-- NEW: definition section (targets "what is a day in the life video") -->
+  <Split eyebrow="The Basics" title="What Is a Day in the Life Video?" ivory reverse>
+    <p>
+      A <strong>day in the life video</strong> is a professionally produced legal documentary that shows how an injury or medical
+      condition affects a person’s daily activities, care needs and quality of life. Personal injury attorneys use it as
+      demonstrative evidence in demand packages, mediation, settlement negotiations and at trial.
+    </p>
+    <p>
+      Written reports describe an injury. A day in the life video lets decision-makers <em>watch</em> it: the hour-long morning
+      routine, the transfer that takes two caregivers, the pain that shows on a face. That is why insurers and juries consistently
+      respond to well-made day in the life videos, and why they are most effective in catastrophic cases such as brain injury,
+      spinal cord injury, amputation, severe burns and birth injury.
+    </p>
+    <p>
+      ACR goes further than observational footage. Our productions are structured as <a href="/settlement-documentaries/">settlement
+      documentaries</a> with a planned narrative, verified details and the context a claims committee needs to justify a fair number.
+    </p>
+    <Fragment slot="media">
+      <Image src={crewImg} alt="ACR Video Productions camera crew filming a day in the life video" widths={[480, 623]} sizes="(max-width: 900px) 100vw, 560px" />
+    </Fragment>
+  </Split>
+
+  <!-- ORIGINAL: nationwide coverage -->
+  <Split eyebrow="Nationwide" title="Nationwide Coverage With Professional Field Teams">
+    <p>
+      ACR Video Productions works with law firms across the United States. Our nationwide production capability allows us to
+      document subjects in homes, care facilities, rehabilitation centers, and community environments with consistent production
+      standards.
+    </p>
+    <p>
+      We coordinate efficiently with legal teams, medical providers, caregivers, and families to minimize disruption while capturing
+      accurate, representative footage.
+    </p>
+    <a class="btn btn--navy" href="#acr-footer-contact">Schedule a Production</a>
+    <Fragment slot="media">
+      <div class="map-card">
+        <Icon name="map" size={40} />
+        <p class="map-big">50</p>
+        <p class="map-label">States served</p>
+        <p class="map-note">Homes · Care facilities · Rehab centers · Community settings</p>
+      </div>
+    </Fragment>
+  </Split>
+
+  <!-- NEW: what we document -->
+  <section class="section section--ivory">
+    <div class="container">
+      <SectionHead
+        eyebrow="What We Capture"
+        title="What a Day in the Life Video Documents"
+        intro="Every production is tailored to the damages theory of your case. These are the areas we most often document."
+      />
+      <div class="grid grid--3">
+        {
+          DOCUMENTS.map((d, i) => (
+            <article class="card doc reveal" style={`--delay:${(i % 3) * 100}ms`}>
+              <span class="doc-icon"><Icon name={d.icon} size={24} /></span>
+              <h3>{d.title}</h3>
+              <p>{d.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <ServicesGrid eyebrow="Our Services" title="Legal Video Services for Personal Injury Attorneys" />
+
+  <!-- NEW: case types -->
+  <section class="section section--navy" id="case-types">
+    <div class="container">
+      <SectionHead
+        eyebrow="Case Types"
+        title="Day in the Life Videos for Every Catastrophic Injury Case"
+        intro="We have documented hundreds of personal injury cases. These are the case types where a day in the life video moves the number most."
+      />
+      <div class="grid grid--4 cases">
+        {
+          CASE_TYPES.map((c, i) => (
+            <article class="case reveal" style={`--delay:${(i % 4) * 80}ms`}>
+              <h3>{c.title === 'Wrongful Death' ? <a href="/wrongful-death-videos/">{c.title}</a> : c.title}</h3>
+              <p>{c.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ORIGINAL: our approach -->
+  <Split eyebrow="Our Approach" title="Our Approach: Accurate, Respectful, Persuasive">
+    <p>
+      Every project is handled with professionalism and sensitivity. We work with injured individuals and families during difficult
+      periods, and we approach each production with respect, patience, and discretion.
+    </p>
+    <p>Our process emphasizes:</p>
+    <ul class="checklist">
+      <li>Factual accuracy</li>
+      <li>Ethical representation</li>
+      <li>Clear narrative structure</li>
+      <li>High production quality</li>
+      <li>Litigation awareness</li>
+    </ul>
+    <p>We believe the most persuasive stories are the most truthful ones, carefully documented and professionally presented.</p>
+    <Fragment slot="media">
+      <div class="quote-card">
+        <Icon name="quote" size={36} />
+        <p>“The best story wins, and we have been telling the best story for over a decade.”</p>
+        <span>ACR Video Productions</span>
+      </div>
+    </Fragment>
+  </Split>
+
+  <ProcessSteps />
+
+  <!-- NEW: filming day -->
+  <section class="section">
+    <div class="container">
+      <SectionHead
+        eyebrow="What to Expect"
+        title="What Happens on Filming Day"
+        intro="We make the process easy for your office and respectful for your client’s family."
+      />
+      <ol class="timeline">
+        {
+          FILMING_DAY.map((s, i) => (
+            <li class="reveal" style={`--delay:${i * 100}ms`}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- NEW: admissibility
+       CLIENT REVIEW: confirm ACR follows each practice in this checklist
+       (retaining raw footage, producer testimony availability, separate cuts).
+       Edit or remove any bullet that isn't accurate. -->
+
+  <Split eyebrow="Admissibility" title="Producing Day in the Life Videos That Hold Up in Court" ivory align="start">
+    <p>
+      Courts generally admit a day in the life video when it fairly and accurately depicts the plaintiff’s condition, is properly
+      authenticated, and its value as evidence isn’t outweighed by unfair prejudice. Defense counsel objects most often when footage
+      looks staged, exaggerated or self-serving. Our production standards are built around those objections:
+    </p>
+    <ul class="checklist">
+      <li>Real routines filmed as they happen, with no scripting or re-enactment</li>
+      <li>No attorney narration or argument inside the evidentiary cut</li>
+      <li>Unedited source footage preserved for foundation and disclosure</li>
+      <li>A producer available to testify to how the video was made</li>
+      <li>Separate trial and mediation cuts when strategy calls for it</li>
+    </ul>
+    <p class="small">
+      Admissibility rules vary by jurisdiction; counsel should confirm local requirements. Read more in our article on{' '}
+      <a href="/blog/are-day-in-the-life-videos-admissible/">day in the life video admissibility</a>.
+    </p>
+  </Split>
+
+  <!-- ORIGINAL: why attorneys choose ACR -->
+  <Split eyebrow="Why ACR" title="Why Attorneys Choose ACR Video Productions" reverse>
+    <p>Law firms partner with ACR Video Productions because we offer:</p>
+    <ul class="checklist">
+      <li>Legal-aware production expertise</li>
+      <li>Investigative depth</li>
+      <li>Documentary-level storytelling</li>
+      <li>Court-conscious structure</li>
+      <li>Nationwide availability</li>
+      <li>Proven settlement impact</li>
+    </ul>
+    <p>We help legal teams present the full human story behind the case: clearly, powerfully, and responsibly.</p>
+    <Fragment slot="media">
+      <YouTube video={{ ...VIDEOS.intro, start: 15 }} poster={posterImg} />
+    </Fragment>
+  </Split>
+
+  <Testimonials ivory />
+  <CTABanner />
+  <FAQ faqs={DITL_FAQS} title="Day in the Life Video FAQs" />
+  <LatestPosts ivory />
+</BaseLayout>
+
+<style>
+  .map-card {
+    text-align: center; padding: clamp(2rem, 5vw, 3.5rem); border-radius: var(--radius-lg);
+    background: linear-gradient(145deg, var(--navy-800), var(--navy-600)); color: #cdd5e1; box-shadow: var(--shadow-lg);
+  }
+  .map-card :global(svg) { color: var(--gold-400); margin: 0 auto 0.5rem; }
+  .map-big { font-family: var(--font-serif); font-size: 5rem; line-height: 1; color: var(--white); margin: 0; font-weight: 700; }
+  .map-label { text-transform: uppercase; letter-spacing: 0.2em; font-size: var(--fs-xs); color: var(--gold-400); }
+  .map-note { margin-top: 1rem; font-size: var(--fs-sm); }
+
+  .doc-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--navy-800); color: var(--gold-400); margin-bottom: 1rem; }
+  .doc p { color: var(--muted); font-size: var(--fs-sm); }
+
+  .case { padding: 1.75rem; border-radius: var(--radius); border: 1px solid rgb(255 255 255 / 0.1); background: rgb(255 255 255 / 0.03); border-top: 3px solid var(--gold-500); }
+  .case h3 { font-size: 1.2rem; }
+  .case h3 a { color: var(--white); }
+  .case p { font-size: var(--fs-sm); color: #b8c2d3; }
+
+  .quote-card { padding: clamp(2rem, 5vw, 3rem); border-radius: var(--radius-lg); background: var(--ivory); border-left: 4px solid var(--gold-500); }
+  .quote-card :global(svg) { color: var(--gold-500); opacity: 0.5; margin-bottom: 1rem; }
+  .quote-card p { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.4; color: var(--ink); font-style: italic; }
+  .quote-card span { font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-600); }
+
+  .timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; counter-reset: step; }
+  .timeline li { counter-increment: step; padding: 1.75rem; border-radius: var(--radius); background: var(--ivory); position: relative; }
+  .timeline li::before { content: counter(step, decimal-leading-zero); display: block; font-family: var(--font-serif); font-size: 2rem; font-weight: 700; color: var(--gold-500); margin-bottom: 0.5rem; }
+  .timeline h3 { font-size: 1.15rem; }
+  .timeline p { font-size: var(--fs-sm); color: var(--muted); }
+  @media (max-width: 900px) { .timeline { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .timeline { grid-template-columns: 1fr; } }
+
+  .small { font-size: var(--fs-sm); color: var(--muted); }
+</style>

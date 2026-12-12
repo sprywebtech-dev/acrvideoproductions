@@ -1,0 +1,30 @@
+---
+/**
+ * src/components/ui/SectionHead.astro
+ * ---------------------------------------------------------------------------
+ * Standard section heading: small gold eyebrow, H2 title, optional intro.
+ *
+ *   <SectionHead eyebrow="Our Services" title="Full-Service Legal Video Production"
+ *                intro="We perform the mediation prep work..." />
+ *
+ * `level` lets you render an h3 instead of h2 when nesting sections.
+ * `align="left"` left-aligns the block (default is centered).
+ * ---------------------------------------------------------------------------
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  level?: 'h2' | 'h3';
+  align?: 'center' | 'left';
+  id?: string;
+}
+const { eyebrow, title, intro, level = 'h2', align = 'center', id } = Astro.props;
+const Tag = level;
+---
+
+<div class:list={['section-head', { 'section-head--left': align === 'left' }]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag id={id} set:html={title} />
+  {intro && <p set:html={intro} />}
+</div>

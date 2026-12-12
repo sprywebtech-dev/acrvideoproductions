@@ -1,0 +1,147 @@
+---
+/**
+ * src/pages/box-office-verdict.astro  →  /box-office-verdict/
+ * ---------------------------------------------------------------------------
+ * BOX OFFICE VERDICT E-BOOK LANDING PAGE (NEW PAGE)
+ * Target keyword: "Box Office Verdict" (book title) + "storytelling for
+ * trial lawyers" / "build your case like a movie"
+ *
+ * Gives the e-book (previously only in a popup) its own indexable page.
+ * The PDF lives at /public/media/box-office-verdict.pdf.
+ * The scroll popup is turned off on this page (hideEbookPopup).
+ * Schema: Book (ISBN 978-1-946203-44-1, 138 pages, 2018).
+ * Chapter list below is taken from the book's table of contents.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Split from '@/components/sections/Split.astro';
+import CTABanner from '@/components/sections/CTABanner.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { SITE } from '@/config/site';
+import { bookSchema } from '@/lib/schema';
+import cover from '@/assets/images/box-office-verdict-bookcover.png';
+
+const path = '/box-office-verdict/';
+const title = 'Box Office Verdict: Build Your Case Like a Movie (Free E-Book)';
+/** The seven elements, from the book's table of contents. */
+const ELEMENTS = [
+  'Conceptualize the Concept',
+  'Choose the Characters',
+  'Create the Story',
+  'Confer with Counselors',
+  'Capture the Scenes',
+  'Cut the Extras',
+  'Compel Them to Action',
+];
+
+const description =
+  'Free e-book for personal injury attorneys: use Hollywood’s 7-figure storytelling framework to win larger settlements. By Jay Russell and Michael DeLon.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Box Office Verdict', path }]}
+  schema={[bookSchema(path, '/media/box-office-verdict-cover.png')]}
+  hideEbookPopup
+>
+  <section class="ebook-hero">
+    <div class="container ebook-hero-grid">
+      <div>
+        <nav aria-label="Breadcrumb" class="crumbs"><a href="/">Home</a> / <span aria-current="page">Box Office Verdict</span></nav>
+        <p class="eyebrow">Free E-Book for Personal Injury Attorneys</p>
+        <h1>Box Office Verdict: Build Your Case Like a Movie</h1>
+        <p class="lead">
+          Use Hollywood’s 7-figure framework to win larger settlements. Discover our exact formula for maximizing settlements, from the
+          team behind more than $1 billion in client recoveries.
+        </p>
+        <p class="authors">By <strong>Jay Russell</strong> and <strong>Michael DeLon</strong></p>
+        <div class="btn-row">
+          <a class="btn btn--lg" href={SITE.ebookPdf} download data-ebook-download><Icon name="download" /> Download Box Office Verdict Now</a>
+          <a class="btn btn--ghost btn--lg" href="#watch"><Icon name="play" /> Watch the Trailer</a>
+        </div>
+        <p class="meta">PDF · Free · No sign-up required</p>
+      </div>
+      <a href={SITE.ebookPdf} download class="cover" data-ebook-download aria-label="Download the e-book PDF">
+        <Image src={cover} alt="Box Office Verdict: Build Your Case Like a Movie, book cover" width={380} loading="eager" />
+      </a>
+    </div>
+  </section>
+
+  <Split eyebrow="Why Read It" title="The Best Story Wins">
+    <p>
+      Adjusters, mediators and jurors are people, and people make decisions based on stories. Movies have spent a century perfecting how
+      to make an audience care about a character, understand what’s at stake and remember how it ended.
+    </p>
+    <p>
+      <em>Box Office Verdict</em> shows personal injury attorneys how to apply that same structure to their cases: who the hero is,
+      what they lost, what stands in their way, and why the resolution matters. It’s the framework behind ACR’s{' '}
+      <a href="/day-in-the-life-video-production-services/">day in the life videos</a> and{' '}
+      <a href="/settlement-documentaries/">settlement documentaries</a>.
+    </p>
+  </Split>
+
+  <section class="section section--ivory">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Inside the Book</p>
+        <h2>The 7-Figure Framework</h2>
+        <p>Seven elements for building a case presentation the way Hollywood builds a blockbuster.</p>
+      </div>
+      <ol class="elements">
+        {ELEMENTS.map((e, i) => (
+          <li class="card reveal" style={`--delay:${(i % 4) * 80}ms`}>
+            <span class="el-num">Element {i + 1}</span>
+            <h3>{e}</h3>
+          </li>
+        ))}
+      </ol>
+      <p class="center book-facts">Also inside: <em>Winning the Verdict</em>, <em>The Power of the Screen</em> and <em>Reaching a Decision</em>. 138 pages · ISBN 978-1-946203-44-1</p>
+    </div>
+  </section>
+
+  <section class="section section--navy" id="watch">
+    <div class="container container--narrow center">
+      <p class="eyebrow">Book Trailer</p>
+      <h2>Discover Our Exact Formula for Maximizing Settlements</h2>
+      <div class="video">
+        <video controls playsinline preload="none" poster="/media/box-office-verdict-poster.webp" width="960" height="540">
+          <source src="/media/box-office-verdict.mp4" type="video/mp4" />
+          Your browser does not support embedded video.
+        </video>
+      </div>
+      <a class="btn btn--lg" href={SITE.ebookPdf} download data-ebook-download><Icon name="download" /> Download the Free E-Book</a>
+    </div>
+  </section>
+
+  <CTABanner title="Want this framework applied to your case?" text="ACR builds day in the life videos and settlement documentaries on the Box Office Verdict method. Request a free case analysis." />
+</BaseLayout>
+
+<style>
+  .ebook-hero {
+    background: radial-gradient(900px 500px at 80% 20%, rgb(180 30 40 / 0.25), transparent 60%), var(--navy-900);
+    color: #cdd5e1; padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+  .ebook-hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .ebook-hero h1 { color: var(--white); }
+  .lead { font-size: var(--fs-lg); color: #c7d0dd; max-width: 56ch; }
+  .authors strong { color: var(--white); }
+  .meta { font-size: var(--fs-xs); color: #9fb0c6; margin-top: 1rem; letter-spacing: 0.06em; }
+  .cover { display: block; max-width: 380px; margin-inline: auto; filter: drop-shadow(0 40px 50px rgb(0 0 0 / 0.55)); transition: transform 0.4s var(--ease); }
+  .cover:hover { transform: translateY(-8px) rotate(-1.5deg); }
+  .crumbs { font-size: var(--fs-xs); color: #9fb0c6; margin-bottom: 1.5rem; }
+  .crumbs a { color: #dfe5ee; text-decoration: none; }
+  .crumbs [aria-current] { color: var(--gold-400); }
+  .elements { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .elements li { border-top: 3px solid var(--gold-500); }
+  .elements h3 { font-size: 1.2rem; margin: 0; }
+  .el-num { display: block; font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-600); font-weight: 600; margin-bottom: 0.5rem; }
+  .book-facts { margin-top: 2rem; color: var(--muted); font-size: var(--fs-sm); }
+  .video { margin: 2rem 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); background: #000; aspect-ratio: 16 / 9; }
+  .video video { width: 100%; height: 100%; }
+  @media (max-width: 860px) {
+    .ebook-hero-grid { grid-template-columns: 1fr; }
+    .cover { order: -1; max-width: 220px; }
+  }
+</style>

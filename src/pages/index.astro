@@ -1,0 +1,309 @@
+---
+/**
+ * src/pages/index.astro  →  https://acrvideoproductions.com/
+ * ---------------------------------------------------------------------------
+ * HOMEPAGE
+ * Target keyword: "day in the life videos for personal injury attorneys"
+ * Secondary:      day in the life video, legal video production,
+ *                 settlement documentary, mediation video
+ *
+ * Section order:
+ *   1. Hero (H1 + hero contact form)       6. Services grid
+ *   2. Trust strip                         7. Our Proven Process
+ *   3. Why Smart Law Firms Choose ACR      8. Testimonials
+ *   4. What is a day in the life video?    9. Why Choose ACR (4 reasons)
+ *      (+ sample video)                   10. Which video does your case need?
+ *   5. Results stats                      11. E-book promo, FAQs, latest posts
+ *
+ * Copy from the original WordPress homepage is preserved; new SEO sections
+ * are marked "NEW SEO CONTENT".
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ContactForm from '@/components/forms/ContactForm.astro';
+import Icon from '@/components/ui/Icon.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import YouTube from '@/components/ui/YouTube.astro';
+import StatsBar from '@/components/sections/StatsBar.astro';
+import ServicesGrid from '@/components/sections/ServicesGrid.astro';
+import ProcessSteps from '@/components/sections/ProcessSteps.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import FAQ from '@/components/sections/FAQ.astro';
+import EbookPromo from '@/components/sections/EbookPromo.astro';
+import LatestPosts from '@/components/sections/LatestPosts.astro';
+import { VALUE_PROPS } from '@/data/services';
+import { HOME_FAQS } from '@/data/faqs';
+import { VIDEOS } from '@/data/videos';
+import { SITE } from '@/config/site';
+import { serviceSchema } from '@/lib/schema';
+import heroBg from '@/assets/images/justice-page-header-background.webp';
+
+const title = 'Day in the Life Videos for Personal Injury Attorneys | ACR';
+const description =
+  'Day in the life videos, mediation videos and settlement documentaries for personal injury attorneys nationwide. Over $1B in client settlements. Free case analysis.';
+
+const schema = [
+  serviceSchema({
+    path: '/',
+    name: 'Day in the Life Videos for Personal Injury Attorneys',
+    serviceType: 'Legal video production',
+    description:
+      'Court-aware day in the life videos, settlement documentaries and mediation videos that help personal injury attorneys communicate damages and maximize settlements.',
+    offers: [
+      'Day in the Life Videos',
+      'Mediation Videos',
+      'Settlement Documentaries',
+      'Case Analysis & Development',
+      'Witness Location & Interviews',
+      'Trial Support',
+    ],
+  }),
+];
+
+const WHY = [
+  {
+    icon: 'shield',
+    title: 'Admissibility',
+    text: 'Our production team knows how to document your client’s condition on video in a way that supports admissibility in court. We follow proven filming and documentation standards to ensure your day-in-the-life video meets evidentiary expectations. Every shoot is handled with technical precision and legal awareness to strengthen its value at trial.',
+  },
+  {
+    icon: 'money',
+    title: 'We Save You Money',
+    text: 'Bottom line, we save you time and make you money. Our day in the life settlement documentaries are so impactful and influential they never see the inside of a courtroom. We can present several days of testimony in 15 minutes, which saves you time and is proven to maximize the settlement your client will receive.',
+  },
+  {
+    icon: 'award',
+    title: 'Experience',
+    text: `ACR Video Productions offers comprehensive video production services to create “day-in-the-life” videos for our clients. Our videos have won over a billion dollars for our clients. The best story wins, and we have been telling the best story for over a decade. To learn how we can help, call us at <a href="tel:${SITE.phone.tel}">${SITE.phone.display}</a>.`,
+  },
+  {
+    icon: 'chart',
+    title: 'We Maximize Settlements',
+    text: 'For over 15 years we have been maximizing the settlements that our clients receive. Attorneys trust our work and our expertise when it comes to telling compelling stories. It’s important to take a comprehensive look at how injuries impact the lives of victims. We understand how to do exactly that.',
+  },
+];
+
+/* NEW SEO CONTENT: compare the three video types and link to each page. */
+const VIDEO_TYPES = [
+  {
+    title: 'Day in the Life Video',
+    href: '/day-in-the-life-video-production-services/',
+    best: 'Showing how injuries change daily routines, care needs and independence.',
+    length: 'Typically 8–20 minutes',
+  },
+  {
+    title: 'Settlement Documentary',
+    href: '/settlement-documentaries/',
+    best: 'Catastrophic cases that need the full story: daily life, family impact and verified context.',
+    length: 'Full production film',
+  },
+  {
+    title: 'Mediation Video',
+    href: '/mediation-videos/',
+    best: 'Presenting liability, damages and testimony excerpts concisely at mediation.',
+    length: 'Typically 10–25 minutes',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} schema={schema}>
+  <!-- ============ 1. HERO ============ -->
+  <section class="hero">
+    <Image src={heroBg} alt="" class="hero-bg" widths={[800, 1400, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Day in the Life Videos for Personal Injury Attorneys</p>
+        <h1>We Don’t Just Produce Day in the Life Videos. <span class="gold">We Produce Results.</span></h1>
+        <p class="hero-lead">
+          ACR is an elite legal video production company that has helped our clients secure over <strong>$1 billion in settlements</strong>{' '}
+          with our Day in the Life videos. We’re not videographers. We’re expert storytellers.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--lg" href="#acr-footer-contact">Get Your Free Case Analysis <Icon name="arrow" /></a>
+          <a class="btn btn--ghost btn--lg" href="#sample-video"><Icon name="play" /> Watch a Sample</a>
+        </div>
+      </div>
+      <div class="hero-form card">
+        <ContactForm variant="hero" heading="Discover the ACR Advantage" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. TRUST STRIP ============ -->
+  <div class="trust">
+    <ul class="container trust-list">
+      <li><Icon name="award" /> $1B+ in client settlements</li>
+      <li><Icon name="film" /> 500+ cases completed</li>
+      <li><Icon name="map" /> Nationwide, all 50 states</li>
+      <li><Icon name="shield" /> Court-aware production</li>
+    </ul>
+  </div>
+
+  <!-- ============ 3. WHY SMART LAW FIRMS CHOOSE ACR ============ -->
+  <section class="section">
+    <div class="container">
+      <SectionHead
+        eyebrow="The ACR Advantage"
+        title="Why Smart Law Firms Choose ACR"
+        intro="We perform the mediation prep work that high-end law firms do themselves, but we do it better, faster, and it’s billable to your client."
+      />
+      <div class="grid grid--3">
+        {
+          VALUE_PROPS.map((v, i) => (
+            <article class="card card--hover value reveal" style={`--delay:${i * 120}ms`}>
+              <span class="value-icon"><Icon name={v.icon} size={28} /></span>
+              <h3>{v.title}</h3>
+              <p>{v.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. NEW SEO CONTENT: what is a DITL video + sample ============ -->
+  <section class="section section--ivory" id="sample-video">
+    <div class="container split-home">
+      <div class="reveal">
+        <p class="eyebrow">What Is a Day in the Life Video?</p>
+        <h2>Show Adjusters and Mediators What Medical Records Can’t</h2>
+        <hr class="rule" />
+        <p>
+          A <strong>day in the life video</strong> is a short legal documentary that shows how an injury has changed your client’s
+          everyday life: getting out of bed, bathing, therapy, medications, caregiving, and the activities they can no longer
+          do. For personal injury attorneys, it turns pages of medical records and life care plans into evidence a decision-maker
+          can actually <em>see</em>.
+        </p>
+        <p>
+          ACR’s day in the life videos are produced as <a href="/settlement-documentaries/">settlement documentaries</a>:
+          carefully planned, ethically filmed and edited into a persuasive narrative built for mediation, settlement negotiations
+          and trial. The result is a clear, credible picture of damages that is hard to discount.
+        </p>
+        <ul class="checklist">
+          <li>Documents real routines and care needs, never staged</li>
+          <li>Compresses days of testimony into minutes of visual clarity</li>
+          <li>Produced to support admissibility when the case goes to trial</li>
+        </ul>
+        <a class="btn btn--navy" href="/day-in-the-life-video-production-services/">Explore Day in the Life Video Services</a>
+      </div>
+      <div class="reveal" style="--delay:150ms">
+        <YouTube video={VIDEOS.sample} schema />
+        <p class="caption">Sample settlement documentary produced by ACR Video Productions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. RESULTS ============ -->
+  <StatsBar />
+
+  <!-- ============ 6. SERVICES ============ -->
+  <ServicesGrid />
+
+  <!-- ============ 7. PROCESS ============ -->
+  <ProcessSteps />
+
+  <!-- ============ 8. TESTIMONIALS ============ -->
+  <Testimonials />
+
+  <!-- ============ 9. WHY CHOOSE ACR ============ -->
+  <section class="section section--navy">
+    <div class="container">
+      <SectionHead eyebrow="Why ACR" title="Why Choose ACR Video Productions?" />
+      <div class="grid grid--2 why-grid">
+        {
+          WHY.map((w, i) => (
+            <article class="why reveal" style={`--delay:${(i % 2) * 120}ms`}>
+              <span class="why-icon"><Icon name={w.icon} size={26} /></span>
+              <div>
+                <h3>{w.title}</h3>
+                <p set:html={w.text} />
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10. NEW SEO CONTENT: which video does your case need ============ -->
+  <section class="section">
+    <div class="container">
+      <SectionHead
+        eyebrow="Choosing the Right Video"
+        title="Which Legal Video Does Your Case Need?"
+        intro="Every case is different. Here’s how our three core productions compare. During your free case analysis we’ll recommend the right fit."
+      />
+      <div class="grid grid--3">
+        {
+          VIDEO_TYPES.map((v, i) => (
+            <a class="card card--hover type reveal" href={v.href} style={`--delay:${i * 120}ms`}>
+              <h3>{v.title}</h3>
+              <p><strong>Best for:</strong> {v.best}</p>
+              <p class="type-len"><Icon name="clock" size={18} /> {v.length}</p>
+              <span class="type-more">Learn more <Icon name="arrow" size={16} /></span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11. E-BOOK, FAQ, BLOG ============ -->
+  <EbookPromo />
+  <FAQ
+    faqs={HOME_FAQS}
+    title="Day in the Life Video FAQs"
+    intro="Quick answers for attorneys. See our <a href='/faq/'>full FAQ</a> for more."
+    ivory
+  />
+  <LatestPosts />
+</BaseLayout>
+
+<style>
+  /* ----- Hero ----- */
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--navy-900); color: #cdd5e1; padding-block: clamp(4rem, 9vw, 7.5rem); }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 0.5; }
+  .hero::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(900px 500px at 90% 10%, rgb(201 164 92 / 0.16), transparent 60%),
+      linear-gradient(100deg, rgb(5 15 31 / 0.97) 0%, rgb(7 22 41 / 0.88) 50%, rgb(11 31 58 / 0.7) 100%);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .hero h1 { color: var(--white); font-size: clamp(2.4rem, 1.6rem + 3.2vw, 4rem); }
+  .gold { color: var(--gold-400); display: block; }
+  .hero-lead { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem); max-width: 56ch; margin-bottom: 2rem; color: #c7d0dd; }
+  .hero-lead strong { color: var(--white); }
+  .hero-form { box-shadow: var(--shadow-lg); border: 0; border-top: 4px solid var(--gold-500); }
+  @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } }
+
+  /* ----- Trust strip ----- */
+  .trust { background: var(--navy-950); border-top: 1px solid rgb(255 255 255 / 0.06); }
+  .trust-list { list-style: none; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.25rem; }
+  .trust-list li { display: flex; align-items: center; gap: 0.6rem; color: #dfe5ee; font-size: var(--fs-sm); font-weight: 500; }
+  .trust-list :global(svg) { color: var(--gold-400); }
+
+  /* ----- Value cards ----- */
+  .value-icon { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--gold-100); color: var(--gold-600); margin-bottom: 1.25rem; }
+  .value p { color: var(--muted); }
+
+  /* ----- Split ----- */
+  .split-home { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .caption { font-size: var(--fs-xs); color: var(--muted); margin-top: 0.85rem; text-align: center; }
+  @media (max-width: 900px) { .split-home { grid-template-columns: 1fr; } }
+
+  /* ----- Why ACR ----- */
+  .why-grid { gap: 1.5rem; }
+  .why { display: flex; gap: 1.25rem; padding: 2rem; border: 1px solid rgb(255 255 255 / 0.1); border-radius: var(--radius-lg); background: rgb(255 255 255 / 0.03); }
+  .why-icon { flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; background: rgb(201 164 92 / 0.15); color: var(--gold-400); }
+  .why p { color: #b8c2d3; }
+  .why :global(a) { color: var(--gold-400); }
+
+  /* ----- Video types ----- */
+  .type { text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+  .type p { color: var(--muted); }
+  .type-len { display: flex; align-items: center; gap: 0.5rem; font-size: var(--fs-sm); }
+  .type-len :global(svg) { color: var(--gold-600); }
+  .type-more { margin-top: auto; display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 600; color: var(--navy-700); font-size: var(--fs-sm); }
+</style>

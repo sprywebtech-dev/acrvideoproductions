@@ -1,0 +1,29 @@
+---
+/**
+ * src/pages/thank-you.astro  →  /thank-you/
+ * ---------------------------------------------------------------------------
+ * Shown after a form is submitted WITHOUT JavaScript (submit.php redirects
+ * here). Also handy as a conversion URL in Google Ads / Analytics.
+ * noindex: kept out of Google and out of the sitemap.
+ * ---------------------------------------------------------------------------
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+---
+
+<BaseLayout
+  title="Thank You | ACR Video Productions"
+  description="Thank you for contacting ACR Video Productions."
+  noindex
+  hero={{ eyebrow: 'Message Received', title: 'Thank You!', subtitle: 'We’ve received your information and are working on your case analysis now.' }}
+>
+  <section class="section">
+    <div class="container container--narrow center">
+      <p>A member of our team will contact you shortly. If your matter is urgent, call us at <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a>.</p>
+      <div class="btn-row mt-lg">
+        <a class="btn btn--navy" href="/">Back to Home</a>
+        <a class="btn btn--outline" href="/box-office-verdict/">Get the Free E-Book</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

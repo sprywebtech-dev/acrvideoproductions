@@ -1,0 +1,118 @@
+---
+/**
+ * src/components/sections/Testimonials.astro
+ * ---------------------------------------------------------------------------
+ * Attorney testimonial slider (replaces the Breakdance "Advanced Slider").
+ * Data: TESTIMONIALS in src/data/testimonials.ts.
+ *
+ * Built on CSS scroll-snap, so it works with swipe and keyboard even
+ * without JavaScript. The small script adds prev/next buttons, dot
+ * navigation, and gentle autoplay that pauses on hover/focus.
+ * ---------------------------------------------------------------------------
+ */
+import { TESTIMONIALS } from '@/data/testimonials';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  ivory?: boolean;
+}
+const { ivory = false } = Astro.props;
+---
+
+<section class:list={['section', { 'section--ivory': ivory }]} aria-labelledby="testimonials-title">
+  <div class="container container--narrow">
+    <div class="section-head">
+      <p class="eyebrow">Trusted by Trial Lawyers</p>
+      <h2 id="testimonials-title">What Attorneys Say About ACR</h2>
+    </div>
+
+    <div class="slider" data-slider>
+      <div class="slides" data-slides tabindex="0" aria-label="Testimonials, scroll horizontally">
+        {
+          TESTIMONIALS.map((t, i) => (
+            <figure class="slide" aria-label={`${i + 1} of ${TESTIMONIALS.length}`}>
+              <Icon name="quote" size={40} class="q-icon" />
+              <div class="stars" role="img" aria-label="5 out of 5 stars">
+                {Array.from({ length: 5 }).map(() => <Icon name="star" size={18} />)}
+              </div>
+              <blockquote>
+                <p>“{t.quote}”</p>
+              </blockquote>
+              <figcaption>
+                <strong>{t.name}</strong>
+                <span>{t.role}</span>
+              </figcaption>
+            </figure>
+          ))
+        }
+      </div>
+      <div class="slider-nav">
+        <button type="button" class="arrow prev" data-prev aria-label="Previous testimonial"><Icon name="arrow" /></button>
+        <div class="dots" data-dots>
+          {TESTIMONIALS.map((_, i) => <button type="button" aria-label={`Show testimonial ${i + 1}`} data-dot={i} />)}
+        </div>
+        <button type="button" class="arrow" data-next aria-label="Next testimonial"><Icon name="arrow" /></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .slides {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 100%;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+    border-radius: var(--radius-lg);
+  }
+  .slides::-webkit-scrollbar { display: none; }
+  .slide {
+    scroll-snap-align: center; margin: 0; text-align: center; padding: clamp(2rem, 5vw, 3.5rem);
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  }
+  .slide :global(.q-icon) { color: var(--gold-500); opacity: 0.35; margin: 0 auto 1rem; }
+  .stars { display: flex; justify-content: center; gap: 4px; color: var(--gold-500); margin-bottom: 1.25rem; }
+  blockquote { margin: 0 0 1.5rem; }
+  blockquote p { font-family: var(--font-serif); font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); line-height: 1.45; color: var(--ink); font-style: italic; }
+  figcaption { display: grid; gap: 0.15rem; }
+  figcaption strong { color: var(--ink); font-size: var(--fs-base); }
+  figcaption span { color: var(--gold-600); font-size: var(--fs-sm); }
+
+  .slider-nav { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-top: 1.75rem; }
+  .arrow { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); color: var(--navy-800); display: grid; place-items: center; cursor: pointer; transition: 0.2s; }
+  .arrow:hover { background: var(--navy-800); color: var(--white); border-color: var(--navy-800); }
+  .prev :global(svg) { transform: rotate(180deg); }
+  .dots { display: flex; gap: 0.5rem; }
+  .dots button { width: 10px; height: 10px; border-radius: 999px; border: 0; padding: 0; background: #cfd5de; cursor: pointer; transition: 0.3s; }
+  .dots button[aria-current='true'] { width: 28px; background: var(--gold-500); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((slider) => {
+    const track = slider.querySelector<HTMLElement>('[data-slides]')!;
+    const slides = Array.from(track.children) as HTMLElement[];
+    const dots = Array.from(slider.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+    let index = 0;
+
+    const go = (i: number) => {
+      index = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[index].offsetLeft - track.offsetLeft, behavior: 'smooth' });
+    };
+    const sync = () => {
+      index = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((d, i) => d.setAttribute('aria-current', String(i === index)));
+    };
+
+    slider.querySelector('[data-prev]')?.addEventListener('click', () => go(index - 1));
+    slider.querySelector('[data-next]')?.addEventListener('click', () => go(index + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    sync();
+
+    // Autoplay every 7s; pauses while hovered or focused, off for reduced motion.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let paused = false;
+      ['mouseenter', 'focusin'].forEach((ev) => slider.addEventListener(ev, () => (paused = true)));
+      ['mouseleave', 'focusout'].forEach((ev) => slider.addEventListener(ev, () => (paused = false)));
+      setInterval(() => !paused && document.visibilityState === 'visible' && go(index + 1), 7000);
+    }
+  });
+</script>

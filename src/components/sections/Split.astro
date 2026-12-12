@@ -1,0 +1,66 @@
+---
+/**
+ * src/components/sections/Split.astro
+ * ---------------------------------------------------------------------------
+ * Two-column "text + media" section, the workhorse layout of the inner pages.
+ *
+ *   <Split eyebrow="..." title="..." reverse ivory>
+ *     <p>Body copy…</p>                       ← default slot = text column
+ *     <ul class="checklist">…</ul>
+ *     <Fragment slot="media">                  ← media column (image / video)
+ *       <Image src={photo} alt="…" />
+ *     </Fragment>
+ *   </Split>
+ *
+ * Props:
+ *   reverse  put the media on the left
+ *   ivory    / navy  background color options
+ *   id       anchor id for in-page links
+ * If no media is provided, the text spans a comfortable single column.
+ * ---------------------------------------------------------------------------
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  reverse?: boolean;
+  ivory?: boolean;
+  navy?: boolean;
+  id?: string;
+  /** Vertically align columns: 'center' (default) or 'start'. */
+  align?: 'center' | 'start';
+}
+const { eyebrow, title, reverse = false, ivory = false, navy = false, id, align = 'center' } = Astro.props;
+const hasMedia = Astro.slots.has('media');
+---
+
+<section class:list={['section', { 'section--ivory': ivory, 'section--navy': navy }]} id={id}>
+  <div class:list={['container', 'split', { 'split--reverse': reverse, 'split--solo': !hasMedia, 'split--start': align === 'start' }]}>
+    <div class="split-text reveal">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h2 set:html={title} />
+      <hr class="rule" />
+      <div class="prose"><slot /></div>
+    </div>
+    {
+      hasMedia && (
+        <div class="split-media reveal" style="--delay:150ms">
+          <slot name="media" />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .split { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .split--start { align-items: start; }
+  .split--reverse .split-media { order: -1; }
+  .split--solo { grid-template-columns: minmax(0, 820px); justify-content: center; }
+  .split-media :global(img) { width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+  .section--navy .prose { color: #cdd5e1; }
+  .section--navy .prose :global(strong) { color: var(--white); }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: 1fr; }
+    .split--reverse .split-media { order: 0; }
+  }
+</style>

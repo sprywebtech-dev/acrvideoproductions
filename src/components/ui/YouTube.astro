@@ -1,0 +1,83 @@
+---
+/**
+ * src/components/ui/YouTube.astro
+ * ---------------------------------------------------------------------------
+ * Fast "click-to-load" YouTube embed (also called a facade).
+ *
+ * A normal YouTube iframe downloads ~1MB of scripts on page load and hurts
+ * Core Web Vitals. This shows a lightweight poster image + play button and
+ * only loads the real player (from privacy-friendly youtube-nocookie.com)
+ * when the visitor clicks. This matches the "lightweight" loading
+ * method used on the old site.
+ *
+ *   <YouTube video={VIDEOS.intro} />                 → YouTube thumbnail
+ *   <YouTube video={VIDEOS.intro} poster={myImage} /> → custom poster image
+ *
+ * Add `schema` to also output VideoObject JSON-LD for this video.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Video } from '@/data/videos';
+import { videoSchema } from '@/lib/schema';
+import Icon from './Icon.astro';
+
+interface Props {
+  video: Video;
+  poster?: ImageMetadata;
+  /** Output VideoObject schema for this embed (use once per video per page). */
+  schema?: boolean;
+}
+const { video, poster, schema = false } = Astro.props;
+const params = new URLSearchParams({ autoplay: '1', rel: '0', modestbranding: '1' });
+if (video.start) params.set('start', String(video.start));
+const src = `https://www.youtube-nocookie.com/embed/${video.id}?${params}`;
+const jsonLd = schema
+  ? JSON.stringify({ '@context': 'https://schema.org', ...videoSchema(video) }).replace(/</g, '\\u003c')
+  : '';
+---
+
+<div class="yt" data-yt data-src={src} data-title={video.title}>
+  {
+    poster ? (
+      <Image src={poster} alt="" widths={[480, 960]} sizes="(max-width: 900px) 100vw, 600px" class="yt-poster" />
+    ) : (
+      <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" class="yt-poster" loading="lazy" decoding="async" width="480" height="360" />
+    )
+  }
+  <button type="button" class="yt-play" aria-label={`Play video: ${video.title}`}>
+    <span class="yt-play-circle"><Icon name="play" size={28} /></span>
+  </button>
+  <noscript><a href={`https://www.youtube.com/watch?v=${video.id}`}>Watch “{video.title}” on YouTube</a></noscript>
+</div>
+{jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+
+<style>
+  .yt { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: var(--navy-900); box-shadow: var(--shadow-lg); }
+  .yt-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease), opacity 0.3s; }
+  .yt::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgb(5 15 31 / 0.55)); pointer-events: none; }
+  .yt-play { position: absolute; inset: 0; z-index: 2; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .yt-play-circle {
+    width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; padding-left: 4px;
+    background: var(--gold-500); color: var(--navy-900); box-shadow: 0 0 0 10px rgb(201 164 92 / 0.25);
+    transition: transform 0.3s var(--ease), box-shadow 0.3s;
+  }
+  .yt:hover .yt-poster { transform: scale(1.04); }
+  .yt:hover .yt-play-circle { transform: scale(1.08); box-shadow: 0 0 0 16px rgb(201 164 92 / 0.2); }
+  .yt :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 3; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-yt]').forEach((el) => {
+    el.querySelector('.yt-play')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = el.dataset.src!;
+      iframe.title = el.dataset.title || 'YouTube video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      el.appendChild(iframe);
+      iframe.focus();
+    });
+  });
+</script>

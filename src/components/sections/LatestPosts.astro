@@ -1,0 +1,64 @@
+---
+/**
+ * src/components/sections/LatestPosts.astro
+ * ---------------------------------------------------------------------------
+ * Grid of the newest blog posts (internal linking from service pages to
+ * articles helps both users and SEO). Hidden automatically if there are
+ * no posts yet.
+ *
+ *   <LatestPosts limit={3} exclude="current-post-id" />
+ * ---------------------------------------------------------------------------
+ */
+import { getPosts, formatDate } from '@/lib/blog';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  limit?: number;
+  exclude?: string;
+  title?: string;
+  ivory?: boolean;
+}
+const { limit = 3, exclude, title = 'Insights for Personal Injury Attorneys', ivory = false } = Astro.props;
+const posts = (await getPosts()).filter((p) => p.id !== exclude).slice(0, limit);
+---
+
+{
+  posts.length > 0 && (
+    <section class:list={['section', { 'section--ivory': ivory }]}>
+      <div class="container">
+        <SectionHead eyebrow="From the Blog" title={title} />
+        <div class="grid grid--3">
+          {posts.map((p, i) => (
+            <article class="card card--hover post reveal" style={`--delay:${i * 100}ms`}>
+              <p class="post-meta">
+                <span>{p.data.category}</span> · <time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate)}</time>
+              </p>
+              <h3>
+                <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+              </h3>
+              <p>{p.data.description}</p>
+              <a class="post-more" href={`/blog/${p.id}/`} aria-hidden="true" tabindex="-1">
+                Read article <Icon name="arrow" size={16} />
+              </a>
+            </article>
+          ))}
+        </div>
+        <div class="center mt-lg">
+          <a class="btn btn--outline" href="/blog/">View all articles</a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .post { display: flex; flex-direction: column; }
+  .post-meta { font-size: var(--fs-xs); color: var(--muted); letter-spacing: 0.04em; margin-bottom: 0.75rem; }
+  .post-meta span { color: var(--gold-600); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
+  h3 { font-size: 1.3rem; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a:hover { color: var(--navy-600); }
+  .post > p:not(.post-meta) { color: var(--muted); font-size: var(--fs-sm); }
+  .post-more { margin-top: auto; padding-top: 1rem; display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 600; font-size: var(--fs-sm); text-decoration: none; color: var(--navy-700); }
+</style>

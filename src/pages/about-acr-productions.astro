@@ -1,0 +1,141 @@
+---
+/**
+ * src/pages/about-acr-productions.astro  →  /about-acr-productions/
+ * ---------------------------------------------------------------------------
+ * ABOUT ACR PRODUCTIONS
+ * Target keyword: "ACR Productions" (brand) + "legal video production company"
+ * Menu text:      "About ACR"
+ *
+ * All original copy preserved. NEW: values strip, e-book authorship and
+ * "Who we work with" for E-E-A-T (experience/expertise/trust) signals.
+ * Schema: AboutPage (via pageType) + VideoObject.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Split from '@/components/sections/Split.astro';
+import StatsBar from '@/components/sections/StatsBar.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import EbookPromo from '@/components/sections/EbookPromo.astro';
+import CTABanner from '@/components/sections/CTABanner.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import YouTube from '@/components/ui/YouTube.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { VIDEOS } from '@/data/videos';
+import crewImg from '@/assets/images/day-in-the-life-services.jpg';
+import posterImg from '@/assets/images/about-acr-video-poster.webp';
+
+const path = '/about-acr-productions/';
+const title = 'About ACR Productions | Legal Video Production Company';
+const description =
+  'ACR Video Productions combines former State Troopers, litigation investigators and film producers to create day in the life videos that win settlements.';
+
+const TEAM = [
+  { icon: 'shield', title: 'Former State Troopers', text: 'Investigative discipline and an instinct for the facts that matter in a legal context.' },
+  { icon: 'search', title: 'Civil Litigation Investigators', text: 'We understand evidentiary standards and how cases are evaluated by insurers and courts.' },
+  { icon: 'film', title: 'Experienced Film Producers', text: 'Broadcast-quality cinematography, sound and editing that hold a viewer’s attention.' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'About ACR Productions', path }]}
+  hero={{
+    eyebrow: 'About ACR',
+    title: 'About ACR Productions',
+    subtitle: 'An elite legal video production company. We turn real lives into persuasive visual evidence.',
+  }}
+  pageType="AboutPage"
+>
+  <!-- ORIGINAL -->
+  <Split eyebrow="Who We Are" title="We Turn Real Lives Into Persuasive Visual Evidence">
+    <p>
+      ACR Video Productions specializes in high-impact legal video production for attorneys, litigation teams, and law firms nationwide. We
+      produce powerful, story-driven visual narratives, including <a href="/day-in-the-life-video-production-services/">Day-in-the-Life
+      videos</a>, <a href="/settlement-documentaries/">settlement documentaries</a>, and litigation support films, designed to clearly
+      communicate the human impact of injury, loss, and long-term care needs. Our work is built to be credible, court-aware, and
+      strategically structured to support mediation, negotiation, and trial presentation.
+    </p>
+    <p>We don’t just document. We investigate, structure, and produce compelling visual stories that help decision-makers understand the full scope of damages.</p>
+    <Fragment slot="media">
+      <YouTube video={VIDEOS.intro} poster={posterImg} schema />
+    </Fragment>
+  </Split>
+
+  <!-- ORIGINAL -->
+  <Split eyebrow="Our Background" title="A Unique Background in Law, Investigation, and Film" ivory reverse>
+    <p>
+      ACR Video Productions is comprised of former State Troopers, civil litigation investigators, and experienced film producers. That
+      combination gives our team a rare advantage: we understand both evidentiary standards and cinematic storytelling. We know what
+      matters in a legal context, how cases are evaluated, and how visual presentation influences outcomes.
+    </p>
+    <p>
+      Our production team approaches every project with investigative discipline and production excellence, ensuring accuracy, clarity,
+      and emotional authenticity without exaggeration or theatrics.
+    </p>
+    <p>Our work has been featured on nationally recognized legal programming, demonstrating both our credibility and production quality.</p>
+    <Fragment slot="media">
+      <Image src={crewImg} alt="ACR Productions team filming a legal video" widths={[480, 623]} sizes="(max-width: 900px) 100vw, 560px" />
+    </Fragment>
+  </Split>
+
+  <!-- NEW: team disciplines -->
+  <section class="section">
+    <div class="container">
+      <SectionHead eyebrow="Three Disciplines, One Team" title="Law Enforcement. Litigation. Filmmaking." />
+      <div class="grid grid--3">
+        {
+          TEAM.map((t, i) => (
+            <article class="card card--hover team reveal" style={`--delay:${i * 120}ms`}>
+              <span class="team-icon"><Icon name={t.icon} size={28} /></span>
+              <h3>{t.title}</h3>
+              <p>{t.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ORIGINAL -->
+  <Split eyebrow="Settlement Documentaries" title="Not Typical “Day-in-the-Life” Videos: Settlement Documentaries" ivory>
+    <p>Most Day-in-the-Life videos simply observe daily routines. Our productions go much deeper.</p>
+    <p>We create full production settlement documentaries that:</p>
+    <ul class="checklist">
+      <li>Examine the injured person’s daily challenges and limitations</li>
+      <li>Document care requirements and environmental barriers</li>
+      <li>Capture family impact and lifestyle changes</li>
+      <li>Include supporting context and verified details</li>
+      <li>Present damages in a structured, persuasive narrative format</li>
+    </ul>
+    <p>The result is a cohesive visual case story: not just footage, but a strategically produced presentation designed to be understood quickly and remembered clearly.</p>
+    <a class="btn btn--navy" href="/settlement-documentaries/">About Settlement Documentaries</a>
+  </Split>
+
+  <!-- ORIGINAL -->
+  <Split eyebrow="Results" title="Videos So Compelling They Never See the Inside of a Courtroom" reverse>
+    <p>Our videos are developed with litigation strategy in mind. Every production is designed to:</p>
+    <ul class="checklist">
+      <li>Communicate damages efficiently and credibly</li>
+      <li>Reduce ambiguity around functional limitations</li>
+      <li>Help adjusters, mediators, and juries understand real-world impact</li>
+      <li>Support expert testimony and legal arguments</li>
+      <li>Save attorney time by compressing days of testimony into minutes of visual clarity</li>
+    </ul>
+    <p>In many cases, our productions help drive resolution before trial by making the facts and consequences unmistakably clear.</p>
+    <Fragment slot="media">
+      <YouTube video={VIDEOS.sample} schema />
+    </Fragment>
+  </Split>
+
+  <StatsBar showCta={false} />
+  <Testimonials />
+  <EbookPromo />
+  <CTABanner title="Let’s talk about your next case." />
+</BaseLayout>
+
+<style>
+  .team-icon { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--navy-800); color: var(--gold-400); margin-bottom: 1.25rem; }
+  .team p { color: var(--muted); }
+</style>

@@ -1,0 +1,124 @@
+---
+/**
+ * src/components/layout/Footer.astro
+ * ---------------------------------------------------------------------------
+ * Site footer, shown on every page. Two parts:
+ *
+ * 1. CONTACT SECTION (id="acr-footer-contact")
+ *    "Ready to Maximize Your Next Settlement?" + the Free Case Analysis form.
+ *    Every "Free Case Analysis" button on the site links to #acr-footer-contact,
+ *    so DO NOT rename that id.
+ *
+ * 2. FOOTER COLUMNS: about blurb, services, resources, contact, legal bar.
+ *    Links come from src/config/site.ts.
+ *
+ * The "Email Us Today" button opens the Quick Contact popup
+ * (data-open-popup="quick-contact").
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import { SITE, FOOTER_SERVICES, FOOTER_RESOURCES, LEGAL_LINKS } from '@/config/site';
+import ContactForm from '@/components/forms/ContactForm.astro';
+import Icon from '@/components/ui/Icon.astro';
+import logo from '@/assets/images/acr-monogram.png';
+
+const year = new Date().getFullYear();
+---
+
+<section id="acr-footer-contact" class="footer-contact section section--navy" aria-labelledby="footer-contact-title">
+  <div class="container footer-contact-grid">
+    <div class="footer-contact-copy">
+      <p class="eyebrow">Free Case Analysis</p>
+      <h2 id="footer-contact-title">Ready to Maximize Your Next Settlement?</h2>
+      <p class="lead">
+        Stop leaving money on the table. Get a free consultation and see how ACR can transform your mediation results.
+      </p>
+      <ul class="checklist">
+        <li>Over $1 billion in client settlements</li>
+        <li>Court-aware production, nationwide in all 50 states</li>
+        <li>Fully billable case expense, not attorney time</li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn--ghost" href={`tel:${SITE.phone.tel}`}><Icon name="phone" /> Call {SITE.phone.display}</a>
+        <button type="button" class="btn btn--ghost" data-open-popup="quick-contact"><Icon name="mail" /> Email Us Today</button>
+      </div>
+    </div>
+    <div class="footer-form card">
+      <ContactForm variant="footer" heading="Get Your Free Case Analysis" />
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-cols">
+    <div class="footer-about">
+      <a href="/" class="footer-brand" aria-label={`${SITE.name}, home`}>
+        <Image src={logo} alt="" width={34} height={59} />
+        <span>{SITE.name}</span>
+      </a>
+      <p>Elite legal video production for maximum settlements. Serving personal injury attorneys nationwide.</p>
+      <p class="footer-badge"><Icon name="award" size={18} /> Over $1 Billion in Client Settlements</p>
+    </div>
+
+    <nav aria-label="Services">
+      <h2 class="footer-h">Services</h2>
+      <ul>{FOOTER_SERVICES.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    </nav>
+
+    <nav aria-label="Resources">
+      <h2 class="footer-h">Resources</h2>
+      <ul>{FOOTER_RESOURCES.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    </nav>
+
+    <div>
+      <h2 class="footer-h">Contact</h2>
+      <ul class="footer-contact-list">
+        <li><a href={`tel:${SITE.phone.tel}`}><Icon name="phone" size={18} /> {SITE.phone.display}</a></li>
+        <li><button type="button" class="linklike" data-open-popup="quick-contact"><Icon name="mail" size={18} /> Send us an email</button></li>
+        <li><span><Icon name="map" size={18} /> Available Nationwide</span></li>
+        <li><span><Icon name="clock" size={18} /> 24/7 Emergency Support</span></li>
+      </ul>
+      <a class="btn footer-cta" href="#acr-footer-contact">Free Consultation</a>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {SITE.name}. All rights reserved.</p>
+    <ul class="legal">{LEGAL_LINKS.map((l) => <li><a href={l.href}>{l.label}</a></li>)}<li><a href="/sitemap-index.xml">Sitemap</a></li></ul>
+    <p class="credit">Website by <a href="https://sprywebtech.com" target="_blank" rel="noopener">sprywebtech.com</a></p>
+  </div>
+</footer>
+
+<style>
+  /* --- Contact CTA section --- */
+  .footer-contact-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .footer-contact-copy .lead { font-size: var(--fs-lg); color: #c7d0dd; max-width: 48ch; }
+  .footer-contact-copy .checklist { margin: 1.75rem 0 2rem; color: #dfe5ee; }
+  .footer-form { box-shadow: var(--shadow-lg); border: 0; }
+  @media (max-width: 900px) { .footer-contact-grid { grid-template-columns: 1fr; } }
+
+  /* --- Footer columns --- */
+  .site-footer { background: var(--navy-950); color: #a5afbf; font-size: var(--fs-sm); padding-top: clamp(3.5rem, 6vw, 5rem); }
+  .footer-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.1fr; gap: 2.5rem; padding-bottom: 3rem; }
+  @media (max-width: 900px) { .footer-cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px) { .footer-cols { grid-template-columns: 1fr; } }
+
+  .footer-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; margin-bottom: 1rem; }
+  .footer-brand span { font-family: var(--font-serif); font-size: 1.35rem; color: var(--white); font-weight: 700; }
+  .footer-about p { max-width: 34ch; }
+  .footer-badge { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--gold-400); font-weight: 600; }
+
+  .footer-h { font-family: var(--font-sans); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.16em; color: var(--white); margin-bottom: 1.25rem; }
+  .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .site-footer a, .linklike { color: #a5afbf; text-decoration: none; }
+  .site-footer a:hover, .linklike:hover { color: var(--gold-400); }
+  .linklike { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+  .footer-contact-list a, .footer-contact-list span, .footer-contact-list .linklike { display: inline-flex; align-items: center; gap: 0.6rem; }
+  .footer-contact-list :global(svg) { color: var(--gold-500); flex: none; }
+  .footer-cta { margin-top: 1.5rem; padding: 0.75rem 1.3rem; }
+  .site-footer .footer-cta { color: var(--navy-900); }
+
+  .footer-bottom { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; align-items: center; border-top: 1px solid rgb(255 255 255 / 0.08); padding-block: 1.5rem; font-size: var(--fs-xs); }
+  .footer-bottom p { margin: 0; }
+  .legal { display: flex !important; gap: 1.25rem !important; }
+</style>

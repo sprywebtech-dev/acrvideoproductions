@@ -1,0 +1,24 @@
+---
+/**
+ * src/components/popups/QuickContactPopup.astro
+ * ---------------------------------------------------------------------------
+ * "Send Us an Email..." popup (replaces the Breakdance "Quick Contact" popup).
+ * Opened by the "Email Us Today" buttons: data-open-popup="quick-contact".
+ * No auto-trigger; it only opens when clicked.
+ * ---------------------------------------------------------------------------
+ */
+import Modal from './Modal.astro';
+import ContactForm from '@/components/forms/ContactForm.astro';
+---
+
+<Modal id="quick-contact" label="Send us an email">
+  <p class="eyebrow">Contact ACR</p>
+  <h2 class="title">Send Us an Email…</h2>
+  <p class="intro">Have a question about a day in the life video or mediation video? Send a message and we’ll reply promptly.</p>
+  <ContactForm variant="quick" />
+</Modal>
+
+<style>
+  .title { font-size: clamp(1.6rem, 1.3rem + 1vw, 2rem); margin-bottom: 0.4rem; }
+  .intro { color: var(--muted); margin-bottom: 1.5rem; }
+</style>

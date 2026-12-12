@@ -1,0 +1,150 @@
+---
+/**
+ * src/components/forms/ContactForm.astro
+ * ---------------------------------------------------------------------------
+ * ONE reusable form component for every form on the site. Pick a `variant`:
+ *
+ *   'hero'   → homepage hero:  Name, Phone, Email, Case Details
+ *   'footer' → footer on every page: First, Last, Email, Phone, Case
+ *   'quick'  → "Email Us" popup: First Name, Email, Subject, Message
+ *
+ * These match the three Breakdance forms on the old WordPress site.
+ *
+ * HOW SUBMISSION WORKS
+ *  - The form POSTs to /forms/submit.php (public/forms/submit.php), a small
+ *    PHP script that emails the lead and saves a copy to a CSV file on the
+ *    server. Hestia servers run PHP, so no third-party service is needed.
+ *  - With JavaScript (src/scripts/forms.ts) it submits in the background and
+ *    shows a success message inline. Without JavaScript it still works:
+ *    the PHP script redirects to /thank-you/.
+ *  - Spam protection: a hidden "honeypot" field plus a minimum fill time.
+ *
+ * To change a field's label or placeholder, edit the FIELDS object below.
+ * Field `name`s must match what submit.php expects (it emails all fields).
+ * ---------------------------------------------------------------------------
+ */
+type Field = {
+  name: string;
+  label: string;
+  type: 'text' | 'email' | 'tel' | 'textarea';
+  placeholder?: string;
+  required?: boolean;
+  autocomplete?: string;
+  full?: boolean;
+};
+
+interface Props {
+  variant: 'hero' | 'footer' | 'quick';
+  /** Optional heading shown above the fields. */
+  heading?: string;
+  /** Unique id prefix (needed when the same variant appears twice on a page). */
+  idPrefix?: string;
+  /** Light text for dark backgrounds. */
+  dark?: boolean;
+}
+
+const { variant, heading, idPrefix = variant, dark = false } = Astro.props;
+
+const FIELDS: Record<Props['variant'], Field[]> = {
+  hero: [
+    { name: 'name', label: 'Name', type: 'text', placeholder: 'Your name', required: true, autocomplete: 'name', full: true },
+    { name: 'phone', label: 'Phone', type: 'tel', placeholder: 'Phone', required: true, autocomplete: 'tel' },
+    { name: 'email', label: 'Email', type: 'email', placeholder: 'Your email', required: true, autocomplete: 'email' },
+    { name: 'case_details', label: 'Case Details', type: 'textarea', placeholder: 'Case type, injuries, mediation date…', full: true },
+  ],
+  footer: [
+    { name: 'first_name', label: 'First Name', type: 'text', placeholder: 'First name', required: true, autocomplete: 'given-name' },
+    { name: 'last_name', label: 'Last Name', type: 'text', placeholder: 'Last name', required: true, autocomplete: 'family-name' },
+    { name: 'email', label: 'Email', type: 'email', placeholder: 'Email address', required: true, autocomplete: 'email' },
+    { name: 'phone', label: 'Phone Number', type: 'tel', placeholder: 'Phone number', required: true, autocomplete: 'tel' },
+    { name: 'case_details', label: 'Tell Us About Your Case', type: 'textarea', placeholder: 'Tell us about your case…', full: true },
+  ],
+  quick: [
+    { name: 'first_name', label: 'First Name', type: 'text', placeholder: 'First name', required: true, autocomplete: 'given-name' },
+    { name: 'email', label: 'Email', type: 'email', placeholder: 'Your email address', required: true, autocomplete: 'email' },
+    { name: 'subject', label: 'Subject', type: 'text', placeholder: 'Subject', full: true },
+    { name: 'message', label: 'Message', type: 'textarea', placeholder: 'Your message…', required: true, full: true },
+  ],
+};
+
+/** Per-form settings: email subject line, button text and success message. */
+const SETTINGS = {
+  hero: {
+    formName: 'Homepage Hero Form',
+    submit: 'Get My Free Case Analysis',
+    success: 'Your message has been received! We’ll be in touch shortly.',
+  },
+  footer: {
+    formName: 'Free Case Analysis Form',
+    submit: 'Get My Free Case Analysis Now',
+    success: 'Information received! We are working on your case analysis now.',
+  },
+  quick: {
+    formName: 'Quick Email Form',
+    submit: 'Send Email',
+    success: 'Your message has been received! We’ll reply by email soon.',
+  },
+}[variant];
+
+const fields = FIELDS[variant];
+---
+
+<form
+  class:list={['contact-form', `contact-form--${variant}`, { 'on-dark': dark }]}
+  action="/forms/submit.php"
+  method="post"
+  data-ajax-form
+  data-success={SETTINGS.success}
+  novalidate
+>
+  {heading && <p class="form-heading">{heading}</p>}
+
+  <input type="hidden" name="form_name" value={SETTINGS.formName} />
+  <input type="hidden" name="page_url" value={Astro.url.pathname} data-page-url />
+  <input type="hidden" name="started_at" value="" data-started-at />
+  <!-- Honeypot: leave empty. Real visitors never see this field. -->
+  <div class="hp-field" aria-hidden="true">
+    <label for={`${idPrefix}-website`}>Website</label>
+    <input type="text" id={`${idPrefix}-website`} name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="form-grid">
+    {
+      fields.map((f) => (
+        <div class:list={['field', { full: f.full }]}>
+          <label for={`${idPrefix}-${f.name}`}>
+            {f.label}
+            {f.required && <span aria-hidden="true"> *</span>}
+          </label>
+          {f.type === 'textarea' ? (
+            <textarea id={`${idPrefix}-${f.name}`} name={f.name} placeholder={f.placeholder} required={f.required} rows="4" />
+          ) : (
+            <input
+              id={`${idPrefix}-${f.name}`}
+              name={f.name}
+              type={f.type}
+              placeholder={f.placeholder}
+              required={f.required}
+              autocomplete={f.autocomplete}
+            />
+          )}
+        </div>
+      ))
+    }
+    <div class="field full">
+      <button type="submit" class="btn btn--lg btn--block">{SETTINGS.submit}</button>
+    </div>
+  </div>
+  <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+  <p class="form-note">Your information is kept confidential and never shared or sold.</p>
+</form>
+
+<style>
+  .contact-form { position: relative; display: grid; gap: 1rem; }
+  .form-heading { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; color: var(--ink); margin: 0 0 0.25rem; }
+  .form-grid { gap: 0.9rem; }
+  .on-dark .form-heading { color: var(--white); }
+  .on-dark .field label { color: #dfe5ee; }
+  .on-dark .form-note { color: #9fb0c6; }
+  button[disabled] { opacity: 0.7; cursor: progress; transform: none; }
+</style>

@@ -1,0 +1,100 @@
+---
+/**
+ * src/pages/privacy-policy.astro  →  /privacy-policy/
+ * ---------------------------------------------------------------------------
+ * PRIVACY POLICY (replaces the unpublished WordPress placeholder).
+ * Written to match how THIS site actually works: PHP contact forms, a
+ * localStorage flag for the e-book popup, click-to-load YouTube embeds, and
+ * optional Google Analytics.
+ *
+ * CLIENT REVIEW: have counsel review before launch, and update
+ * LAST_UPDATED whenever this text changes.
+ * ---------------------------------------------------------------------------
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+
+const LAST_UPDATED = 'December 12, 2026';
+const path = '/privacy-policy/';
+---
+
+<BaseLayout
+  title="Privacy Policy | ACR Video Productions"
+  description="How ACR Video Productions collects, uses and protects information submitted through acrvideoproductions.com."
+  breadcrumbs={[{ name: 'Privacy Policy', path }]}
+  hero={{ title: 'Privacy Policy', subtitle: `Last updated ${LAST_UPDATED}` }}
+>
+  <section class="section">
+    <div class="container container--narrow prose">
+      <p>
+        {SITE.name} (“ACR,” “we,” “us”) respects your privacy. This policy explains what information we collect through
+        {' '}<a href="/">{SITE.url.replace('https://', '')}</a> (the “Site”), how we use it, and the choices you have.
+      </p>
+
+      <h2>Information We Collect</h2>
+      <h3>Information you give us</h3>
+      <p>
+        When you submit a form on the Site, such as a free case analysis request or an email inquiry, we collect the information you
+        provide: typically your name, email address, phone number, and any case or message details you choose to include. Please do not
+        submit confidential medical or case information through the Site unless it is necessary for your inquiry.
+      </p>
+      <h3>Information collected automatically</h3>
+      <p>
+        Our web server records standard technical information such as IP address, browser type, pages visited and the date and time of
+        each request. This is used for security and to keep the Site running properly. If Google Analytics is enabled, it collects
+        aggregated usage information through cookies; see Google’s privacy policy for details.
+      </p>
+      <h3>Local storage</h3>
+      <p>
+        The Site stores a small flag in your browser’s local storage after you close our e-book popup, so it does not reappear on every
+        visit. It contains no personal information.
+      </p>
+
+      <h2>How We Use Information</h2>
+      <ul>
+        <li>To respond to your inquiry and provide the case analysis or services you request</li>
+        <li>To communicate with you about your matter or our services</li>
+        <li>To protect the Site against spam, fraud and abuse</li>
+        <li>To understand how the Site is used and improve it</li>
+      </ul>
+      <p>We do not sell or rent your personal information.</p>
+
+      <h2>How Information Is Shared</h2>
+      <p>
+        We share information only with service providers who help us operate the Site and our business (for example, our hosting and email
+        providers), when required by law, or to protect our rights. These providers may use the information only to perform services for us.
+      </p>
+
+      <h2>Embedded Videos</h2>
+      <p>
+        Videos on the Site are hosted by YouTube. To protect your privacy, the YouTube player does not load until you click play, and it uses
+        YouTube’s privacy-enhanced (“no-cookie”) mode. Once you play a video, YouTube’s own privacy policy applies.
+      </p>
+
+      <h2>Data Retention & Security</h2>
+      <p>
+        We keep form submissions only as long as needed for the purposes described above or as required by law. We use reasonable
+        administrative and technical safeguards, including encrypted (HTTPS) connections, to protect information. No method of transmission
+        over the internet is completely secure.
+      </p>
+
+      <h2>Your Choices</h2>
+      <p>
+        You may ask us to access, correct or delete the personal information you have submitted by contacting us using the details below.
+        You can also disable cookies and clear local storage in your browser settings.
+      </p>
+
+      <h2>Children’s Privacy</h2>
+      <p>The Site is intended for attorneys and legal professionals and is not directed to children under 13.</p>
+
+      <h2>Changes to This Policy</h2>
+      <p>We may update this policy from time to time. The “last updated” date above shows when it was last changed.</p>
+
+      <h2>Contact Us</h2>
+      <p>
+        Questions about this policy? Call <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a> or
+        {' '}<a href="/contact/">send us a message</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

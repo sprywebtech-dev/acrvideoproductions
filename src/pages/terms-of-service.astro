@@ -1,0 +1,71 @@
+---
+/**
+ * src/pages/terms-of-service.astro  →  /terms-of-service/
+ * ---------------------------------------------------------------------------
+ * TERMS OF SERVICE for website use (not a production services contract).
+ * CLIENT REVIEW: have counsel review before launch.
+ * ---------------------------------------------------------------------------
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/config/site';
+
+const LAST_UPDATED = 'December 12, 2026';
+const path = '/terms-of-service/';
+---
+
+<BaseLayout
+  title="Terms of Service | ACR Video Productions"
+  description="Terms of use for the ACR Video Productions website, including informational content, intellectual property and the Box Office Verdict e-book."
+  breadcrumbs={[{ name: 'Terms of Service', path }]}
+  hero={{ title: 'Terms of Service', subtitle: `Last updated ${LAST_UPDATED}` }}
+>
+  <section class="section">
+    <div class="container container--narrow prose">
+      <p>
+        These terms govern your use of {SITE.url.replace('https://', '')} (the “Site”), operated by {SITE.name} (“ACR”). By using the
+        Site you agree to these terms.
+      </p>
+
+      <h2>Informational Purposes Only</h2>
+      <p>
+        Content on the Site, including articles, FAQs and the <em>Box Office Verdict</em> e-book, is provided for general informational and
+        educational purposes. ACR is a video production and litigation support company, not a law firm, and nothing on the Site is legal
+        advice. Admissibility and other legal questions depend on jurisdiction and the facts of each case; consult qualified counsel.
+      </p>
+
+      <h2>Results</h2>
+      <p>
+        Settlement figures, statistics and testimonials describe past matters. Every case is different, and prior results do not guarantee a
+        similar outcome.
+      </p>
+
+      <h2>Intellectual Property</h2>
+      <p>
+        All content on the Site, including text, graphics, logos, videos and the downloadable e-book, is owned by ACR or its licensors and is
+        protected by copyright and trademark law. You may view and download content for your personal, non-commercial use. Any other use,
+        reproduction or distribution requires our written permission.
+      </p>
+
+      <h2>Submissions</h2>
+      <p>
+        Submitting a form on the Site does not create a contract for services. Production services are provided only under a separate written
+        agreement. Please see our <a href="/privacy-policy/">Privacy Policy</a> for how we handle submitted information.
+      </p>
+
+      <h2>Third-Party Links and Services</h2>
+      <p>The Site may link to or embed third-party content such as YouTube videos. ACR is not responsible for third-party sites or services.</p>
+
+      <h2>Disclaimer and Limitation of Liability</h2>
+      <p>
+        The Site is provided “as is” without warranties of any kind. To the fullest extent permitted by law, ACR is not liable for any damages
+        arising from your use of the Site.
+      </p>
+
+      <h2>Changes</h2>
+      <p>We may update these terms at any time. Continued use of the Site after changes means you accept the updated terms.</p>
+
+      <h2>Contact</h2>
+      <p>Questions? Call <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a> or <a href="/contact/">contact us</a>.</p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,164 @@
+---
+/**
+ * src/pages/settlement-documentaries.astro  →  /settlement-documentaries/
+ * ---------------------------------------------------------------------------
+ * SETTLEMENT DOCUMENTARIES (NEW PAGE)
+ * Target keyword: "settlement documentary" / "legal settlement documentary"
+ * Secondary:      settlement video, personal injury settlement video,
+ *                 settlement documentary for personal injury
+ *
+ * Why this page exists: "legal settlement documentary" is the second
+ * keyword the main competitor (Colton Legal Media) targets with its own
+ * page. ACR already describes its work as "settlement documentaries"
+ * (see the About page), so this page gives that phrase a dedicated URL.
+ * Schema: Service + FAQPage.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Split from '@/components/sections/Split.astro';
+import StatsBar from '@/components/sections/StatsBar.astro';
+import ProcessSteps from '@/components/sections/ProcessSteps.astro';
+import Testimonials from '@/components/sections/Testimonials.astro';
+import CTABanner from '@/components/sections/CTABanner.astro';
+import FAQ from '@/components/sections/FAQ.astro';
+import EbookPromo from '@/components/sections/EbookPromo.astro';
+import SectionHead from '@/components/ui/SectionHead.astro';
+import YouTube from '@/components/ui/YouTube.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { SETTLEMENT_FAQS } from '@/data/faqs';
+import { VIDEOS } from '@/data/videos';
+import { serviceSchema, faqSchema } from '@/lib/schema';
+import filmCrew from '@/assets/images/film-crew.webp';
+
+const path = '/settlement-documentaries/';
+const title = 'Settlement Documentary Videos for Personal Injury Cases | ACR';
+const description =
+  'Legal settlement documentaries that tell your client’s full story, built for mediation, adjusters and claims committees. Trusted by attorneys nationwide.';
+
+const schema = [
+  serviceSchema({
+    path,
+    name: 'Legal Settlement Documentary Production',
+    serviceType: 'Settlement documentary video production',
+    description:
+      'Full-production settlement documentaries that examine an injured person’s daily challenges, care requirements, environmental barriers and family impact, structured into a persuasive narrative for settlement negotiations.',
+    offers: ['Settlement documentaries', 'Family and caregiver interviews', 'Settlement presentations', 'Trial-ready edits'],
+  }),
+  faqSchema(path, SETTLEMENT_FAQS),
+];
+
+const PILLARS = [
+  { icon: 'camera', title: 'Daily Challenges', text: 'The injured person’s real limitations, filmed authentically across a full day.' },
+  { icon: 'heart', title: 'Care Requirements', text: 'Caregiving, therapy and medical equipment that a life care plan describes in numbers.' },
+  { icon: 'map', title: 'Environmental Barriers', text: 'The home, vehicle and community obstacles that shape every hour.' },
+  { icon: 'users', title: 'Family Impact', text: 'Spouses, children and parents explain what changed and what it costs them.' },
+  { icon: 'folder', title: 'Verified Context', text: 'Supporting facts, records and timeline so the story is credible, not just emotional.' },
+  { icon: 'film', title: 'Persuasive Narrative', text: 'Edited into a structured story an adjuster can watch, understand and take upstairs.' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={[
+    { name: 'Day In The Life Videos', path: '/day-in-the-life-video-production-services/' },
+    { name: 'Settlement Documentaries', path },
+  ]}
+  hero={{
+    eyebrow: 'Legal Settlement Documentaries',
+    title: 'Settlement Documentaries for Personal Injury Cases',
+    subtitle:
+      'Not typical day in the life videos. Full production, story-driven films that show decision-makers the complete human cost of your client’s injuries.',
+  }}
+  schema={schema}
+>
+  <!-- From the original About page ("Not Typical Day-in-the-Life Videos") -->
+  <Split eyebrow="Beyond Day in the Life" title="Not Typical “Day-in-the-Life” Videos: Settlement Documentaries">
+    <p>Most Day-in-the-Life videos simply observe daily routines. Our productions go much deeper.</p>
+    <p>We create full production settlement documentaries that:</p>
+    <ul class="checklist">
+      <li>Examine the injured person’s daily challenges and limitations</li>
+      <li>Document care requirements and environmental barriers</li>
+      <li>Capture family impact and lifestyle changes</li>
+      <li>Include supporting context and verified details</li>
+      <li>Present damages in a structured, persuasive narrative format</li>
+    </ul>
+    <p>
+      The result is a cohesive visual case story: not just footage, but a strategically produced presentation designed to be understood
+      quickly and remembered clearly.
+    </p>
+    <Fragment slot="media">
+      <YouTube video={VIDEOS.sample} schema />
+      <p class="caption">Watch a sample ACR settlement documentary.</p>
+    </Fragment>
+  </Split>
+
+  <section class="section section--ivory">
+    <div class="container">
+      <SectionHead
+        eyebrow="What’s Inside"
+        title="The Six Elements of an ACR Settlement Documentary"
+        intro="Each element answers a question the adjuster, mediator or jury will ask about damages."
+      />
+      <div class="grid grid--3">
+        {
+          PILLARS.map((p, i) => (
+            <article class="card pillar reveal" style={`--delay:${(i % 3) * 100}ms`}>
+              <span class="pillar-icon"><Icon name={p.icon} size={24} /></span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- From the original About page -->
+  <Split eyebrow="Resolution Before Trial" title="Videos So Compelling They Never See the Inside of a Courtroom" reverse>
+    <p>Our videos are developed with litigation strategy in mind. Every production is designed to:</p>
+    <ul class="checklist">
+      <li>Communicate damages efficiently and credibly</li>
+      <li>Reduce ambiguity around functional limitations</li>
+      <li>Help adjusters, mediators, and juries understand real-world impact</li>
+      <li>Support expert testimony and legal arguments</li>
+      <li>Save attorney time by compressing days of testimony into minutes of visual clarity</li>
+    </ul>
+    <p>In many cases, our productions help drive resolution before trial by making the facts and consequences unmistakably clear.</p>
+    <Fragment slot="media">
+      <Image src={filmCrew} alt="ACR film crew producing a legal settlement documentary" widths={[400, 600]} sizes="(max-width: 900px) 100vw, 480px" class="tall" />
+    </Fragment>
+  </Split>
+
+  <!-- NEW: why documentaries matter to adjusters -->
+  <Split eyebrow="The Adjuster’s Perspective" title="Why Settlement Documentaries Move the Number" ivory>
+    <p>
+      Insurance companies increasingly rely on claims-evaluation software that scores diagnosis codes, treatment and billing. Those
+      systems don’t see a mother who can no longer lift her child, or a husband who now spends four hours a day as a caregiver.
+    </p>
+    <p>
+      A settlement documentary puts that missing information in front of the people who still make the final decision. It gives the
+      adjuster something concrete to show a claims committee, gives the mediator a shared reference point, and gives defense counsel a
+      preview of how a jury would react.
+    </p>
+    <p>
+      Our professional video interviews and compelling storytelling typically result in settlements that are <strong>$100,000+ higher</strong>{' '}
+      than transcript-only mediations, and the production cost is a fully billable case expense.
+    </p>
+  </Split>
+
+  <StatsBar showCta={false} />
+  <ProcessSteps ivory={false} />
+  <Testimonials ivory />
+  <CTABanner />
+  <FAQ faqs={SETTLEMENT_FAQS} title="Settlement Documentary FAQs" />
+  <EbookPromo />
+</BaseLayout>
+
+<style>
+  .caption { font-size: var(--fs-xs); color: var(--muted); margin-top: 0.85rem; text-align: center; }
+  :global(.tall) { max-height: 560px; object-fit: cover; }
+  .pillar-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--gold-100); color: var(--gold-600); margin-bottom: 1rem; }
+  .pillar p { color: var(--muted); font-size: var(--fs-sm); }
+</style>

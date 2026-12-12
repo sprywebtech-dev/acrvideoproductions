@@ -1,0 +1,214 @@
+---
+/**
+ * src/components/layout/Header.astro
+ * ---------------------------------------------------------------------------
+ * Sticky site header: logo, main navigation (with dropdowns), phone number
+ * and the "Free Case Analysis" call-to-action button.
+ *
+ * - Menu items come from MAIN_NAV in src/config/site.ts (edit them there).
+ * - On scroll the header shrinks and turns solid (class .is-scrolled).
+ * - Below 1080px the menu collapses into a slide-out mobile drawer.
+ * - The current page's menu link gets aria-current="page" for styling + a11y.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import { SITE, MAIN_NAV } from '@/config/site';
+import Icon from '@/components/ui/Icon.astro';
+import logo from '@/assets/images/acr-monogram.png';
+
+const current = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+---
+
+<header class="site-header" data-header>
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label={`${SITE.name}, home`}>
+      <Image src={logo} alt="" width={30} height={52} class="brand-mark" loading="eager" />
+      <span class="brand-text">
+        <span class="brand-name">ACR</span>
+        <span class="brand-sub">Video Productions</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Main" data-nav>
+      <ul class="nav-list">
+        {
+          MAIN_NAV.map((item) => (
+            <li class:list={['nav-item', { 'has-children': item.children }]}>
+              <a
+                href={item.href}
+                class="nav-link"
+                aria-current={current === item.href ? 'page' : undefined}
+                data-active={isActive(item.href) ? '' : undefined}
+              >
+                {item.label}
+              </a>
+              {item.children && (
+                <>
+                  <button class="submenu-toggle" aria-expanded="false" aria-label={`Show ${item.label} submenu`} data-submenu-toggle>
+                    <Icon name="chevron" size={16} />
+                  </button>
+                  <ul class="submenu">
+                    {item.children.map((c) => (
+                      <li>
+                        <a href={c.href} aria-current={current === c.href ? 'page' : undefined}>
+                          {c.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="nav-mobile-cta">
+        <a class="btn btn--block" href="#acr-footer-contact" data-close-nav>Free Case Analysis</a>
+        <a class="btn btn--ghost btn--block" href={`tel:${SITE.phone.tel}`}><Icon name="phone" /> {SITE.phone.display}</a>
+      </div>
+    </nav>
+
+    <div class="header-actions">
+      <a class="header-phone" href={`tel:${SITE.phone.tel}`}>
+        <Icon name="phone" size={18} />
+        <span>{SITE.phone.display}</span>
+      </a>
+      <a class="btn header-cta" href="#acr-footer-contact">Free Case Analysis</a>
+      <button class="nav-toggle" aria-controls="site-nav" aria-expanded="false" data-nav-toggle>
+        <span class="sr-only">Menu</span>
+        <Icon name="menu" class="icon-open" />
+        <Icon name="close" class="icon-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    transition: box-shadow 0.3s;
+  }
+  /* The blur lives on a pseudo-element: backdrop-filter on the header itself
+     would trap the fixed-position mobile drawer inside the header box. */
+  .site-header::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: rgb(7 22 41 / 0.92);
+    backdrop-filter: saturate(160%) blur(12px);
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+    transition: background 0.3s;
+  }
+  .site-header.is-scrolled { box-shadow: 0 10px 30px -15px rgb(0 0 0 / 0.6); }
+  .site-header.is-scrolled::before { background: rgb(7 22 41 / 0.98); }
+
+  .header-inner { display: flex; align-items: center; gap: 1.5rem; height: var(--header-h); transition: height 0.3s var(--ease); }
+  .is-scrolled .header-inner { height: 70px; }
+
+  /* Brand */
+  .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; flex: none; }
+  .brand-mark { width: 30px; height: auto; transition: width 0.3s; }
+  .brand-text { display: grid; line-height: 1; }
+  .brand-name { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--white); letter-spacing: 0.06em; }
+  .brand-sub { font-size: 0.68rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold-400); margin-top: 4px; }
+
+  /* Desktop nav */
+  .nav { margin-left: auto; }
+  .nav-list { list-style: none; display: flex; gap: 0.25rem; margin: 0; padding: 0; }
+  .nav-item { position: relative; display: flex; align-items: center; }
+  .nav-link {
+    color: #dfe5ee; text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    padding: 0.6rem 0.8rem; border-radius: 6px; position: relative; white-space: nowrap;
+  }
+  .nav-link::after {
+    content: ''; position: absolute; left: 0.8rem; right: 0.8rem; bottom: 0.3rem; height: 2px;
+    background: var(--gold-500); transform: scaleX(0); transform-origin: left; transition: transform 0.25s var(--ease);
+  }
+  .nav-link:hover, .nav-link[data-active] { color: var(--white); }
+  .nav-link:hover::after, .nav-link[data-active]::after { transform: scaleX(1); }
+  .has-children .nav-link { padding-right: 0.2rem; }
+  .submenu-toggle { background: none; border: 0; color: #dfe5ee; padding: 0.4rem 0.3rem; cursor: pointer; display: grid; place-items: center; }
+
+  .submenu {
+    list-style: none; margin: 0; padding: 0.6rem; position: absolute; top: calc(100% + 8px); left: 0; min-width: 260px;
+    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+    opacity: 0; visibility: hidden; transform: translateY(8px); transition: 0.2s var(--ease);
+  }
+  .submenu::before { content: ''; position: absolute; inset: -12px 0 auto; height: 12px; } /* hover bridge */
+  .submenu a { display: block; padding: 0.6rem 0.8rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 0.92rem; }
+  .submenu a:hover, .submenu a[aria-current] { background: var(--ivory); color: var(--navy-700); }
+  .nav-item:hover > .submenu, .nav-item:focus-within > .submenu, .nav-item.open > .submenu { opacity: 1; visibility: visible; transform: none; }
+
+  /* Right side */
+  .header-actions { display: flex; align-items: center; gap: 1rem; flex: none; }
+  .header-phone { display: flex; align-items: center; gap: 0.45rem; color: var(--white); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  .header-phone :global(svg) { color: var(--gold-400); }
+  .header-phone:hover { color: var(--gold-400); }
+  .header-cta { padding: 0.75rem 1.2rem; }
+  .nav-toggle { display: none; background: none; border: 1px solid rgb(255 255 255 / 0.25); border-radius: 8px; color: var(--white); padding: 0.45rem; cursor: pointer; }
+  .nav-toggle .icon-close { display: none; }
+  .nav-toggle[aria-expanded='true'] .icon-open { display: none; }
+  .nav-toggle[aria-expanded='true'] .icon-close { display: block; }
+  .nav-mobile-cta { display: none; }
+
+  @media (max-width: 1240px) { .header-phone span { display: none; } }
+
+  /* Mobile drawer */
+  @media (max-width: 1080px) {
+    .nav-toggle { display: grid; }
+    .header-cta { display: none; }
+    .nav {
+      position: fixed; inset: var(--header-h) 0 0 0; background: var(--navy-900);
+      padding: 1.5rem var(--gutter) 2rem; overflow-y: auto;
+      transform: translateX(100%); transition: transform 0.35s var(--ease); visibility: hidden;
+    }
+    .is-scrolled .nav { inset-block-start: 70px; }
+    .nav.is-open { transform: none; visibility: visible; }
+    .nav-list { flex-direction: column; gap: 0; }
+    .nav-item { flex-wrap: wrap; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+    .nav-link { flex: 1; font-size: 1.1rem; padding: 1rem 0; }
+    .nav-link::after { display: none; }
+    .submenu-toggle { padding: 1rem; }
+    .submenu {
+      position: static; width: 100%; box-shadow: none; background: transparent; padding: 0 0 0.75rem 0.75rem;
+      opacity: 1; visibility: visible; transform: none; display: none;
+    }
+    .nav-item:hover > .submenu, .nav-item:focus-within > .submenu { display: none; }
+    .nav-item.open > .submenu { display: block; }
+    .nav-item.open .submenu-toggle :global(svg) { transform: rotate(180deg); }
+    .submenu a { color: #c4cddb; }
+    .submenu a:hover, .submenu a[aria-current] { background: rgb(255 255 255 / 0.06); color: var(--white); }
+    .nav-mobile-cta { display: grid; gap: 0.75rem; margin-top: 2rem; }
+  }
+</style>
+
+<script>
+  // Header behavior: shrink on scroll, mobile drawer, submenu toggles.
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 20);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    nav?.classList.toggle('is-open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  toggle?.addEventListener('click', () => setOpen(!nav?.classList.contains('is-open')));
+  document.querySelectorAll('[data-close-nav]').forEach((el) => el.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+  // Close the drawer if the window is resized up to desktop width.
+  matchMedia('(min-width: 1081px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+  document.querySelectorAll<HTMLButtonElement>('[data-submenu-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.nav-item');
+      const open = !item?.classList.contains('open');
+      item?.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+</script>

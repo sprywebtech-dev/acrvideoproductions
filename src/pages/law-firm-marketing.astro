@@ -1,0 +1,228 @@
+---
+/**
+ * src/pages/law-firm-marketing.astro  →  /law-firm-marketing/
+ * ---------------------------------------------------------------------------
+ * LAW FIRM MARKETING
+ * Target keyword: "law firm marketing" (+ "law firm video marketing")
+ * Secondary:      legal commercials, law firm branding, attorney video
+ *                 production, law firm SEO
+ *
+ * All original copy preserved (typos fixed: "Lawfirm" → "Law Firm",
+ * "ractice" → "Practice"; the 6th card was mislabeled "Trial Support" and
+ * is now "Integrated Campaigns", matching its content).
+ * Schema: Service + FAQPage.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Split from '@/components/sections/Split.astro';
+import CTABanner from '@/components/sections/CTABanner.astro';
+import FAQ from '@/components/sections/FAQ.astro';
+import YouTube from '@/components/ui/YouTube.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { MARKETING_FAQS } from '@/data/faqs';
+import { VIDEOS } from '@/data/videos';
+import { serviceSchema, faqSchema } from '@/lib/schema';
+import filmCrew from '@/assets/images/film-crew.webp';
+import crewImg from '@/assets/images/day-in-the-life-services.jpg';
+import posterImg from '@/assets/images/about-acr-video-poster.webp';
+
+const path = '/law-firm-marketing/';
+const title = 'Law Firm Marketing & Video Production for Attorneys | ACR';
+const description =
+  'Law firm marketing built on video: attorney branding, TV and streaming commercials, social media video and SEO that help law firms attract qualified cases.';
+
+const CARDS = [
+  { icon: 'megaphone', title: 'Law Firm Marketing', text: 'Compelling storytelling that builds trust with prospective clients before the first call.', items: ['Law firm brand development', 'Attorney and firm video production', 'TV and digital commercials'] },
+  { icon: 'palette', title: 'Law Firm Branding', text: 'Strong branding makes your firm recognizable and memorable in a crowded legal market.', items: ['Brand positioning strategy', 'Messaging and value proposition development', 'On-camera presence coaching for attorneys'] },
+  { icon: 'tv', title: 'Multi-Platform Commercials', text: 'High-quality legal commercials designed for broadcast, streaming, and digital ad placement.', items: ['Concept and script development', 'Compliance-aware messaging', 'Direction for attorney on-camera delivery'] },
+  { icon: 'share', title: 'Social Media Marketing', text: 'Short-form and long-form legal video content designed for platform-specific performance.', items: ['Short educational clips', 'Attorney tip series', 'Practice area explainers'] },
+  { icon: 'search', title: 'Law Firm SEO', text: 'Our law firm SEO support focuses on improving discoverability for your services in your target geographic markets.', items: ['Search-focused content strategy guidance', 'Video content aligned with practice area keywords', 'Local search visibility support'] },
+  { icon: 'chart', title: 'Integrated Campaigns', text: 'An integrated campaign approach that puts your message everywhere your prospective clients are.', items: ['TV and streaming ads', 'YouTube', 'Paid search campaigns'] },
+];
+
+const schema = [
+  serviceSchema({
+    path,
+    name: 'Law Firm Marketing & Video Production',
+    serviceType: 'Law firm marketing',
+    description:
+      'Comprehensive law firm marketing services combining attorney video production, brand positioning, legal commercials, social media video and SEO strategy.',
+    offers: CARDS.map((c) => c.title),
+  }),
+  faqSchema(path, MARKETING_FAQS),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  breadcrumbs={[{ name: 'Law Firm Marketing', path }]}
+  hero={{
+    eyebrow: 'Marketing for Attorneys',
+    title: 'Law Firm Marketing',
+    subtitle: 'Video-driven marketing, branding, and SEO for attorneys.',
+  }}
+  schema={schema}
+>
+  <!-- ORIGINAL: intro + 6 service cards -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Law Firm Marketing Services</p>
+        <h2>Video-Driven Marketing, Branding, and SEO for Attorneys</h2>
+        <p>
+          Law firm marketing today requires more than a basic website and a few ads. To consistently attract qualified cases, your firm
+          needs a unified strategy that combines professional video production, strong brand positioning, search visibility, and targeted
+          advertising. ACR Video Productions delivers comprehensive law firm marketing services built specifically for attorneys, combining
+          cinematic media, digital strategy, and search optimization to help firms stand out and convert more prospects into clients.
+        </p>
+        <p>We help law firms build authority, increase visibility, and create trust before the first consultation ever happens.</p>
+      </div>
+      <div class="grid grid--3">
+        {
+          CARDS.map((c, i) => (
+            <article class="card card--hover mk reveal" style={`--delay:${(i % 3) * 100}ms`}>
+              <span class="mk-icon"><Icon name={c.icon} size={26} /></span>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+              <ul class="checklist">{c.items.map((it) => <li>{it}</li>)}<li>and more…</li></ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ORIGINAL -->
+  <Split eyebrow="Legal-Specific" title="Marketing Built Specifically for Law Firms" ivory>
+    <p>
+      Legal marketing is not like general business marketing. Ethics rules, credibility standards, and client sensitivity all shape what
+      works and what doesn’t. Our team develops marketing assets and campaigns tailored to the legal industry, focusing on clarity,
+      professionalism, and persuasive storytelling.
+    </p>
+    <p>Our law firm marketing services include:</p>
+    <ul class="checklist two-col">
+      <li>Law firm brand development</li>
+      <li>Attorney and firm video production</li>
+      <li>TV and digital commercials</li>
+      <li>Practice area marketing videos</li>
+      <li>Website video content</li>
+      <li>Social media video campaigns</li>
+      <li>Paid advertising creative (video + display)</li>
+      <li>Search engine optimization (SEO) strategy</li>
+      <li>Search-optimized website content support</li>
+    </ul>
+    <p>Every campaign is built around your firm’s strengths, target case types, and geographic market.</p>
+    <Fragment slot="media">
+      <Image src={filmCrew} alt="Law firm marketing video production crew on location" widths={[400, 600]} sizes="(max-width: 900px) 100vw, 480px" class="tall" />
+    </Fragment>
+  </Split>
+
+  <!-- ORIGINAL -->
+  <Split eyebrow="Video Marketing" title="Law Firm Video Marketing That Builds Trust Fast" reverse>
+    <p>
+      Video is the highest-impact marketing asset a law firm can use. Prospective clients are more likely to contact a firm when they can
+      see and hear the attorney, understand the firm’s approach, and feel a sense of credibility and reassurance.
+    </p>
+    <p>We produce professional legal marketing videos such as:</p>
+    <ul class="checklist two-col">
+      <li>Firm overview videos</li>
+      <li>Attorney profile videos</li>
+      <li>Practice area explainers</li>
+      <li>Client journey videos</li>
+      <li>FAQ and educational videos</li>
+      <li>Testimonial and case story videos</li>
+      <li>Paid ad video spots</li>
+      <li>Broadcast and streaming commercials</li>
+    </ul>
+    <p>Our productions are structured to communicate authority, approachability, and competence while remaining compliant and professional.</p>
+    <p>These videos can be used across your website, YouTube, paid ad campaigns, landing pages, and social platforms.</p>
+    <Fragment slot="media">
+      <YouTube video={VIDEOS.intro} poster={posterImg} />
+    </Fragment>
+  </Split>
+
+  <!-- ORIGINAL -->
+  <Split eyebrow="Branding" title="Law Firm Branding That Differentiates Your Practice" navy>
+    <p>
+      Strong branding makes your firm recognizable and memorable in a crowded legal market. Without clear brand positioning, marketing
+      dollars are easily wasted. We help law firms develop a cohesive brand identity that aligns with their case focus, client
+      demographics, and growth goals.
+    </p>
+    <p>Law firm branding services include:</p>
+    <ul class="checklist two-col">
+      <li>Brand positioning strategy</li>
+      <li>Messaging and value proposition development</li>
+      <li>Visual style direction for video and media</li>
+      <li>On-camera presence coaching for attorneys</li>
+      <li>Tone and voice consistency across media</li>
+      <li>Brand story video production</li>
+      <li>Campaign concept development</li>
+    </ul>
+    <p>Your brand should communicate not just what you do, but why clients should trust you to do it.</p>
+  </Split>
+
+  <!-- ORIGINAL -->
+  <Split eyebrow="Commercials" title="Legal Commercials for TV, Streaming, and Digital Platforms">
+    <p>
+      We produce high-quality legal commercials designed for broadcast, streaming, and digital ad placement. These are not generic ad
+      spots; they are strategically scripted and produced to generate response and recall.
+    </p>
+    <p>Commercial production includes:</p>
+    <ul class="checklist">
+      <li>Concept and script development</li>
+      <li>Compliance-aware messaging</li>
+      <li>Professional filming and lighting</li>
+      <li>Direction for attorney on-camera delivery</li>
+      <li>Graphics and call-to-action overlays</li>
+      <li>Multiple cut versions for different platforms</li>
+      <li>Formatting for TV, YouTube, OTT, and social ads</li>
+    </ul>
+    <p>Whether your campaign runs locally or regionally, we create commercials that present your firm with authority and clarity.</p>
+    <Fragment slot="media">
+      <Image src={crewImg} alt="Camera operator filming a legal commercial for a law firm" widths={[480, 623]} sizes="(max-width: 900px) 100vw, 560px" />
+    </Fragment>
+  </Split>
+
+  <!-- ORIGINAL -->
+  <Split eyebrow="Social Media" title="Social Media Marketing Video for Law Firms" ivory reverse>
+    <p>
+      Social media is one of the most effective channels for building familiarity and authority, when used correctly. We create
+      short-form and long-form legal video content designed for platform-specific performance.
+    </p>
+    <p>This includes:</p>
+    <ul class="checklist two-col">
+      <li>Short educational clips</li>
+      <li>Attorney tip series</li>
+      <li>Practice area explainers</li>
+      <li>Case process walkthroughs</li>
+      <li>Community authority videos</li>
+      <li>Social ad creatives</li>
+      <li>Retargeting video content</li>
+    </ul>
+    <p>Professional social video helps keep your firm visible, credible, and top-of-mind.</p>
+    <Fragment slot="media">
+      <div class="trusted">
+        <Icon name="award" size={40} />
+        <h3>Our dedicated team is trusted by major law firms from coast to coast.</h3>
+        <a class="btn" href="#acr-footer-contact">Talk to Our Team</a>
+      </div>
+    </Fragment>
+  </Split>
+
+  <CTABanner title="Ready to grow your caseload?" text="Tell us about your firm, your markets and your goals. We’ll show you how video can bring in better cases." buttonText="Get a Free Consultation" />
+  <FAQ faqs={MARKETING_FAQS} title="Law Firm Marketing FAQs" />
+</BaseLayout>
+
+<style>
+  .mk { display: flex; flex-direction: column; }
+  .mk-icon { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, var(--navy-800), var(--navy-600)); color: var(--gold-400); margin-bottom: 1.25rem; }
+  .mk p { color: var(--muted); }
+  .mk .checklist { font-size: var(--fs-sm); }
+  .two-col { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); column-gap: 1.5rem; }
+  :global(.tall) { max-height: 560px; object-fit: cover; }
+  .trusted { text-align: center; padding: clamp(2rem, 5vw, 3rem); border-radius: var(--radius-lg); background: linear-gradient(145deg, var(--navy-800), var(--navy-600)); box-shadow: var(--shadow-lg); }
+  .trusted :global(svg) { color: var(--gold-400); margin: 0 auto 1rem; }
+  .trusted h3 { color: var(--white); font-size: 1.5rem; margin-bottom: 1.5rem; }
+</style>

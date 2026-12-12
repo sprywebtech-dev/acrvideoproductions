@@ -1,0 +1,8 @@
+# robots.txt for acrvideoproductions.com
+# Allow all search engines and AI crawlers to index the public site.
+User-agent: *
+Allow: /
+Disallow: /forms/
+Disallow: /thank-you/
+
+Sitemap: https://acrvideoproductions.com/sitemap-index.xml

@@ -1,0 +1,57 @@
+---
+/**
+ * src/components/sections/StatsBar.astro
+ * ---------------------------------------------------------------------------
+ * "Results That Speak Louder Than Words": animated stats ($1B+, 500+...).
+ * Numbers come from SITE.stats in src/config/site.ts.
+ * The final values are in the HTML (good for SEO and no-JS visitors);
+ * src/scripts/reveal.ts animates them counting up when scrolled into view.
+ * ---------------------------------------------------------------------------
+ */
+import { SITE } from '@/config/site';
+import SectionHead from '@/components/ui/SectionHead.astro';
+
+interface Props {
+  showHead?: boolean;
+  showCta?: boolean;
+}
+const { showHead = true, showCta = true } = Astro.props;
+---
+
+<section class="section section--navy stats">
+  <div class="container">
+    {showHead && <SectionHead eyebrow="Proven Results" title="Results That Speak Louder Than Words" intro="Numbers don’t lie. Neither do our satisfied clients." />}
+    <dl class="stats-grid">
+      {
+        SITE.stats.map((s) => (
+          <div class="stat">
+            <dt class="stat-label">{s.label}</dt>
+            <dd class="stat-value" data-counter={s.value} data-prefix={s.prefix} data-suffix={s.suffix}>
+              {s.prefix}{s.value.toLocaleString()}{s.suffix}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    {
+      showCta && (
+        <div class="center mt-lg">
+          <a class="btn btn--lg" href="#acr-footer-contact">Get Your Free Case Analysis</a>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border: 1px solid rgb(255 255 255 / 0.1); border-radius: var(--radius-lg); overflow: hidden; }
+  .stat { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; text-align: center; padding: clamp(1.75rem, 4vw, 2.75rem) 1rem; }
+  .stat + .stat { border-left: 1px solid rgb(255 255 255 / 0.1); }
+  .stat-value { margin: 0; font-family: var(--font-serif); font-size: clamp(2.5rem, 1.8rem + 3vw, 4rem); font-weight: 700; color: var(--gold-400); line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat-label { margin-top: 0.75rem; font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: #b8c2d3; }
+  @media (max-width: 760px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(3) { border-left: 0; }
+    .stat:nth-child(n + 3) { border-top: 1px solid rgb(255 255 255 / 0.1); }
+  }
+</style>

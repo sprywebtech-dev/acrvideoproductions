@@ -1,0 +1,45 @@
+---
+/**
+ * src/components/sections/EbookPromo.astro
+ * ---------------------------------------------------------------------------
+ * In-page promo for the free "Box Office Verdict" e-book. Links to the
+ * /box-office-verdict/ landing page and offers a direct download.
+ * ---------------------------------------------------------------------------
+ */
+import { Image } from 'astro:assets';
+import { SITE } from '@/config/site';
+import Icon from '@/components/ui/Icon.astro';
+import cover from '@/assets/images/box-office-verdict-bookcover.png';
+---
+
+<section class="section section--navy ebook-promo">
+  <div class="container ebook-inner">
+    <a href="/box-office-verdict/" class="cover reveal" aria-label="About the Box Office Verdict e-book">
+      <Image src={cover} alt="Box Office Verdict book cover" width={260} />
+    </a>
+    <div class="reveal" style="--delay:150ms">
+      <p class="eyebrow">Free E-Book</p>
+      <h2>Box Office Verdict: Build Your Case Like a Movie</h2>
+      <p class="lead">
+        Use Hollywood’s 7-figure storytelling framework to win larger settlements. Written by ACR’s Jay Russell and
+        Michael DeLon for personal injury attorneys who want adjusters, mediators and juries to <em>feel</em> the case.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn--lg" href={SITE.ebookPdf} download data-ebook-download><Icon name="download" /> Download Free PDF</a>
+        <a class="btn btn--ghost btn--lg" href="/box-office-verdict/">What’s inside</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ebook-inner { display: grid; grid-template-columns: 260px 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .cover { display: block; filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.55)); transition: transform 0.4s var(--ease); }
+  .cover:hover { transform: translateY(-6px) rotate(-1.5deg); }
+  .lead { font-size: var(--fs-lg); color: #c7d0dd; max-width: 60ch; margin-bottom: 2rem; }
+  @media (max-width: 760px) {
+    .ebook-inner { grid-template-columns: 1fr; text-align: center; }
+    .cover { max-width: 180px; margin-inline: auto; }
+    .btn-row { justify-content: center; }
+  }
+</style>

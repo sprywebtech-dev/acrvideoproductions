@@ -1,0 +1,81 @@
+---
+/**
+ * src/components/sections/FAQ.astro
+ * ---------------------------------------------------------------------------
+ * FAQ accordion using native <details>/<summary> (accessible, no JS needed,
+ * and the answers stay in the HTML for Google to read).
+ *
+ *   <FAQ faqs={DITL_FAQS} title="Day in the Life Video FAQs" />
+ *
+ * NOTE: this component only renders the visible questions. Add the matching
+ * schema on the page with faqSchema() from src/lib/schema.ts. (Google asks
+ * that the same FAQ is only marked up on ONE page, so the homepage shows a
+ * few FAQs without schema.)
+ * ---------------------------------------------------------------------------
+ */
+import type { Faq } from '@/data/faqs';
+import SectionHead from '@/components/ui/SectionHead.astro';
+
+interface Props {
+  faqs: Faq[];
+  title?: string;
+  eyebrow?: string;
+  intro?: string;
+  ivory?: boolean;
+  /** Render without the outer <section> (for use inside another layout). */
+  bare?: boolean;
+  id?: string;
+}
+const { faqs, title = 'Frequently Asked Questions', eyebrow = 'FAQ', intro, ivory = false, bare = false, id = 'faq' } = Astro.props;
+---
+
+{
+  bare ? (
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <details class="faq">
+          <summary>
+            <span>{f.q}</span>
+            <span class="faq-icon" aria-hidden="true" />
+          </summary>
+          <div class="faq-a" set:html={`<p>${f.a}</p>`} />
+        </details>
+      ))}
+    </div>
+  ) : (
+    <section class:list={['section', { 'section--ivory': ivory }]} id={id}>
+      <div class="container container--narrow">
+        <SectionHead eyebrow={eyebrow} title={title} intro={intro} />
+        <div class="faq-list">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary>
+                <span>{f.q}</span>
+                <span class="faq-icon" aria-hidden="true" />
+              </summary>
+              <div class="faq-a" set:html={`<p>${f.a}</p>`} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .faq-list { display: grid; gap: 0.85rem; }
+  .faq { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color 0.2s, box-shadow 0.2s; }
+  .faq[open] { border-color: rgb(201 164 92 / 0.6); box-shadow: var(--shadow-sm); }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: 1.2rem 1.4rem; font-weight: 600; color: var(--ink); font-size: 1.05rem; line-height: 1.4;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--navy-600); }
+  .faq-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ivory); position: relative; transition: background 0.2s; }
+  .faq-icon::before, .faq-icon::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; background: var(--navy-800); translate: -50% -50%; transition: rotate 0.25s; }
+  .faq-icon::after { rotate: 90deg; }
+  .faq[open] .faq-icon { background: var(--gold-500); }
+  .faq[open] .faq-icon::after { rotate: 0deg; }
+  .faq-a { padding: 0 1.4rem 1.3rem; color: var(--text); }
+</style>

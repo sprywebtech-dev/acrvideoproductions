@@ -1,0 +1,63 @@
+---
+/**
+ * src/components/sections/ProcessSteps.astro
+ * ---------------------------------------------------------------------------
+ * "Our Proven Process": four numbered steps with a connecting line.
+ * Data: PROCESS_STEPS in src/data/services.ts.
+ * Also emits HowTo-style ordered list markup (an <ol>) for accessibility.
+ * ---------------------------------------------------------------------------
+ */
+import { PROCESS_STEPS } from '@/data/services';
+import SectionHead from '@/components/ui/SectionHead.astro';
+
+interface Props {
+  ivory?: boolean;
+  title?: string;
+  intro?: string;
+}
+const {
+  ivory = true,
+  title = 'Our Proven Process',
+  intro = 'From demand letter to settlement presentation, we handle it all.',
+} = Astro.props;
+---
+
+<section class:list={['section', { 'section--ivory': ivory }]} id="process">
+  <div class="container">
+    <SectionHead eyebrow="How It Works" title={title} intro={intro} />
+    <ol class="steps">
+      {
+        PROCESS_STEPS.map((s, i) => (
+          <li class="step reveal" style={`--delay:${i * 150}ms`}>
+            <span class="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="center mt-lg">
+      <a class="btn btn--navy btn--lg" href="#acr-footer-contact">Get Your Free Case Analysis</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; position: relative; }
+  .steps::before {
+    content: ''; position: absolute; top: 32px; left: 12%; right: 12%; height: 1px;
+    background: repeating-linear-gradient(90deg, var(--gold-500) 0 8px, transparent 8px 16px);
+  }
+  .step { text-align: center; position: relative; }
+  .step-num {
+    width: 64px; height: 64px; margin: 0 auto 1.5rem; display: grid; place-items: center; border-radius: 50%;
+    background: var(--navy-800); color: var(--gold-400); font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700;
+    box-shadow: 0 0 0 8px var(--ivory), var(--shadow-md); position: relative;
+  }
+  .step p { color: var(--muted); font-size: var(--fs-sm); }
+  @media (max-width: 900px) {
+    .steps { grid-template-columns: 1fr 1fr; }
+    .steps::before { display: none; }
+  }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+</style>

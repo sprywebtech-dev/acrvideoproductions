@@ -1,0 +1,120 @@
+---
+/**
+ * src/pages/blog/[...slug].astro  →  /blog/<post-file-name>/
+ * ---------------------------------------------------------------------------
+ * BLOG POST TEMPLATE: renders every Markdown file in src/content/blog/.
+ * You don't need to edit this file to add posts.
+ *
+ * Each post gets: H1 from `title`, byline/date, the Markdown body, an
+ * optional FAQ block (from `faqs` frontmatter, with FAQPage schema),
+ * a sidebar CTA, related posts, and BlogPosting schema.
+ * ---------------------------------------------------------------------------
+ */
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FAQ from '@/components/sections/FAQ.astro';
+import LatestPosts from '@/components/sections/LatestPosts.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { SITE } from '@/config/site';
+import { getPosts, formatDate, readingTime } from '@/lib/blog';
+import { articleSchema, faqSchema } from '@/lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate, author, category, faqs } = post.data;
+const path = `/blog/${post.id}/`;
+// Append the brand only when the title is short enough to stay under ~60 characters.
+const pageTitle = title.length <= 54 ? `${title} | ACR` : title;
+
+const schema = [
+  articleSchema({ path, title, description, datePublished: pubDate, dateModified: updatedDate, author }),
+  ...(faqs?.length ? [faqSchema(path, faqs)] : []),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  breadcrumbs={[
+    { name: 'Insights & Articles', path: '/blog/' },
+    { name: title, path },
+  ]}
+  hero={{ eyebrow: category, title, subtitle: description }}
+  schema={schema}
+  ogType="article"
+  publishedTime={pubDate.toISOString()}
+  modifiedTime={(updatedDate ?? pubDate).toISOString()}
+>
+  <section class="section">
+    <div class="container article-layout">
+      <article class="article">
+        <p class="byline">
+          By {author} · <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          {updatedDate && <> · Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></>}
+          {' '}· {readingTime(post.body)} min read
+        </p>
+        <div class="prose">
+          <Content />
+        </div>
+        {
+          faqs && faqs.length > 0 && (
+            <div class="article-faq">
+              <h2>Frequently Asked Questions</h2>
+              <FAQ faqs={faqs} bare />
+            </div>
+          )
+        }
+        <p class="disclaimer">
+          This article is for general informational purposes and is not legal advice. Rules vary by jurisdiction.
+        </p>
+      </article>
+
+      <aside class="sidebar">
+        <div class="side-card">
+          <p class="eyebrow">Free Case Analysis</p>
+          <h2>Maximize your next settlement</h2>
+          <p>Tell us about your case and we’ll recommend the right video strategy.</p>
+          <a class="btn btn--block" href="#acr-footer-contact">Get Started</a>
+          <a class="side-phone" href={`tel:${SITE.phone.tel}`}><Icon name="phone" size={18} /> {SITE.phone.display}</a>
+        </div>
+        <nav class="side-links" aria-label="Services">
+          <p class="eyebrow">Our Services</p>
+          <a href="/day-in-the-life-video-production-services/">Day in the Life Videos</a>
+          <a href="/settlement-documentaries/">Settlement Documentaries</a>
+          <a href="/mediation-videos/">Mediation Videos</a>
+          <a href="/wrongful-death-videos/">Wrongful Death Videos</a>
+          <a href="/box-office-verdict/">Free E-Book</a>
+        </nav>
+      </aside>
+    </div>
+  </section>
+  <LatestPosts exclude={post.id} title="Related Articles" ivory />
+</BaseLayout>
+
+<style>
+  .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .article { max-width: 760px; }
+  .byline { font-size: var(--fs-sm); color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+  .article-faq { margin-top: 3rem; }
+  .article-faq h2 { font-size: 1.9rem; }
+  .disclaimer { margin-top: 2.5rem; font-size: var(--fs-xs); color: var(--muted); font-style: italic; }
+
+  .sidebar { position: sticky; top: calc(var(--header-h) + 1.5rem); display: grid; gap: 1.5rem; }
+  .side-card { padding: 2rem; border-radius: var(--radius-lg); background: var(--navy-800); color: #cdd5e1; }
+  .side-card h2 { color: var(--white); font-size: 1.5rem; }
+  .side-card .eyebrow { color: var(--gold-400); }
+  .side-phone { display: flex; justify-content: center; gap: 0.5rem; align-items: center; margin-top: 1rem; color: var(--white); text-decoration: none; font-weight: 600; }
+  .side-links { display: grid; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .side-links a { padding: 0.55rem 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); font-size: var(--fs-sm); }
+  .side-links a:last-child { border-bottom: 0; }
+  .side-links a:hover { color: var(--gold-600); }
+  @media (max-width: 960px) {
+    .article-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+  }
+</style>

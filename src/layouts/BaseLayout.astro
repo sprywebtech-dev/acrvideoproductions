@@ -1,0 +1,148 @@
+---
+/**
+ * src/layouts/BaseLayout.astro
+ * ---------------------------------------------------------------------------
+ * THE MASTER PAGE TEMPLATE. Every page is wrapped in this layout.
+ *
+ * It provides:
+ *   - <head>: SEO tags, fonts, favicons, global CSS, JSON-LD schema
+ *   - Site header (navigation), footer (with contact form), and popups
+ *   - Optional page hero (title + breadcrumbs) when `hero` is passed
+ *
+ * Every page automatically gets Organization, WebSite, WebPage and
+ * BreadcrumbList schema. Pass extra schema (Service, FAQPage, ...) via
+ * the `schema` prop.
+ *
+ * Example:
+ *   <BaseLayout
+ *     title="Mediation Videos for Personal Injury Attorneys | ACR"
+ *     description="..."
+ *     breadcrumbs={[{ name: 'Mediation Videos', path: '/mediation-videos/' }]}
+ *     hero={{ title: 'Mediation Videos', subtitle: '...' }}
+ *     schema={[serviceSchema({...}), faqSchema(...)]}
+ *   >
+ *     ...page sections...
+ *   </BaseLayout>
+ * ---------------------------------------------------------------------------
+ */
+import '@fontsource-variable/inter';
+import '@fontsource-variable/playfair-display';
+import '@/styles/global.css';
+
+import SEO from '@/components/seo/SEO.astro';
+import Analytics from '@/components/seo/Analytics.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import PageHero from '@/components/layout/PageHero.astro';
+import BoxOfficeVerdictPopup from '@/components/popups/BoxOfficeVerdictPopup.astro';
+import QuickContactPopup from '@/components/popups/QuickContactPopup.astro';
+import {
+  organizationSchema,
+  websiteSchema,
+  webPageSchema,
+  breadcrumbSchema,
+  type Crumb,
+} from '@/lib/schema';
+
+interface Props {
+  /** Full <title>. Include the keyword first; brand last. */
+  title: string;
+  description: string;
+  /** Breadcrumb trail after "Home". Empty for the homepage. */
+  breadcrumbs?: Crumb[];
+  /** When set, shows the navy page-title banner (H1 + breadcrumbs). */
+  hero?: { title: string; subtitle?: string; eyebrow?: string };
+  /** Extra JSON-LD objects for this page. */
+  schema?: object[];
+  /** schema.org page type, e.g. 'AboutPage', 'ContactPage', 'FAQPage'. */
+  pageType?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  /** Turn off the scroll-triggered e-book popup on a page (e.g. the e-book page itself). */
+  hideEbookPopup?: boolean;
+}
+
+const {
+  title,
+  description,
+  breadcrumbs = [],
+  hero,
+  schema = [],
+  pageType,
+  image,
+  imageAlt,
+  noindex,
+  ogType,
+  publishedTime,
+  modifiedTime,
+  hideEbookPopup = false,
+} = Astro.props;
+
+const path = Astro.url.pathname;
+
+// Base schema every page gets, followed by page-specific schema.
+const fullSchema = noindex
+  ? []
+  : [
+      organizationSchema(),
+      websiteSchema(),
+      webPageSchema({ path, title, description, type: pageType }),
+      breadcrumbSchema(path, breadcrumbs),
+      ...schema,
+    ];
+---
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      imageAlt={imageAlt}
+      noindex={noindex}
+      ogType={ogType}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      schema={fullSchema}
+    />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0b1f3a" />
+    <meta name="format-detection" content="telephone=no" />
+    <!-- Analytics / verification tags: edit src/components/seo/Analytics.astro -->
+    <Analytics />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+
+    <main id="main">
+      {hero && <PageHero {...hero} breadcrumbs={breadcrumbs} />}
+      <slot />
+    </main>
+
+    <Footer />
+
+    <!-- Popups (rendered once, opened by buttons or scroll triggers) -->
+    <QuickContactPopup />
+    {!hideEbookPopup && <BoxOfficeVerdictPopup />}
+
+    <script>
+      // Site-wide behavior: scroll reveal animations, animated counters, popups, forms.
+      import '@/scripts/reveal';
+      import '@/scripts/popups';
+      import '@/scripts/forms';
+    </script>
+  </body>
+</html>
