@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "serve": "astro build && php -S 127.0.0.1:4321 -t dist",
     "check": "astro check",
     "astro": "astro"
   },

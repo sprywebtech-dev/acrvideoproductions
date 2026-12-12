@@ -4,8 +4,9 @@ Every change follows the same loop:
 
 1. Edit a file (in VS Code, or directly on GitHub with the ✏️ pencil icon).
 2. Preview locally with `npm run dev` (optional if editing on GitHub).
-3. Commit and push to `main`. GitHub Actions rebuilds the site and uploads it to the server in about 1–2 minutes.
-   Watch progress under the repo's **Actions** tab.
+3. Commit and push to `main`.
+4. Deploy: GitHub → **Actions → Build & Deploy → Run workflow** (about 1–2 minutes). Deploys are manual until
+   automatic deploys are switched on (see DEPLOYMENT.md).
 
 ---
 

@@ -4,7 +4,7 @@ The marketing website for **ACR Video Productions** ([acrvideoproductions.com](h
 day in the life videos, mediation videos and settlement documentaries for personal injury attorneys.
 
 It's a static [Astro](https://astro.build) site, rebuilt from the original WordPress/Breakdance site. It is fast,
-secure (no database or WordPress to patch), and deploys to the Hestia VPS automatically from GitHub.
+secure (no database or WordPress to patch), and deploys to the Hestia VPS from GitHub.
 
 | Guide | What's in it |
 | --- | --- |
@@ -23,16 +23,17 @@ npm install        # install dependencies (first time only)
 npm run dev        # local preview with live reload → http://localhost:4321
 npm run build      # build the production site into /dist
 npm run preview    # preview the production build
+npm run serve      # build + serve with PHP so the forms work → http://127.0.0.1:4321
 npm run check      # type-check every file (run before committing)
 ```
 
-> The contact forms post to a PHP script, which `npm run dev` can't run. To test forms locally, build the site and
-> serve it with PHP: `npm run build && php -S 127.0.0.1:4321 -t dist`.
+> The contact forms post to a PHP script, which `npm run dev` can't run. Use `npm run serve` to test forms locally
+> (needs PHP installed). Locally, emails aren't sent; submissions go to `private/form-submissions.csv` next to the project folder.
 
 ## Project structure
 
 ```
-├── .github/workflows/deploy.yml   Auto-deploy to the Hestia server on every push to main
+├── .github/workflows/deploy.yml   Deploy to the Hestia server (manual "Run workflow" for now)
 ├── astro.config.mjs               Site URL, sitemap, URL format (trailing slashes)
 ├── deploy/nginx-acr.conf          nginx redirects/headers (only for nginx-only Hestia templates)
 ├── docs/                          Editing, deployment and SEO guides

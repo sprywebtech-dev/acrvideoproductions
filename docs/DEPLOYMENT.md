@@ -50,7 +50,7 @@ GitHub repo → **Settings → Secrets and variables → Actions → New reposit
 
 > The repository is **public**, so lead recipient addresses are kept in the `FORM_RECIPIENTS` secret, never in the code.
 
-Push to `main`, or run **Actions → Build & Deploy → Run workflow**. Every push from then on deploys automatically.
+Run **Actions → Build & Deploy → Run workflow**. Deploys are **manual** for now; to deploy automatically on every push, uncomment the `push:` trigger at the top of `.github/workflows/deploy.yml`.
 
 > ⚠️ The deploy uses `rsync --delete`: anything in `public_html` that isn't part of the build is removed
 > (except `forms/config.local.php`, `.well-known/` and `cgi-bin/`). Back up WordPress first.

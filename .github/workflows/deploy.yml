@@ -1,7 +1,7 @@
 # =============================================================================
 # .github/workflows/deploy.yml
 # -----------------------------------------------------------------------------
-# AUTOMATIC DEPLOYMENT: every push to the `main` branch:
+# DEPLOYMENT to the Hestia server:
 #   1. installs dependencies and builds the Astro site (npm run build)
 #   2. uploads the /dist folder to the Hestia server over SSH with rsync
 #
@@ -15,14 +15,16 @@
 #   FORM_RECIPIENTS   email address(es) that receive form leads, comma-separated
 #                     (kept as a secret because this repository is public)
 #
-# You can also run it manually from the Actions tab ("Run workflow").
+# CURRENTLY MANUAL ONLY: run it from the Actions tab → Build & Deploy →
+# "Run workflow". To deploy automatically on every push to main, uncomment
+# the `push:` lines under `on:` below.
 # Full instructions: docs/DEPLOYMENT.md
 # =============================================================================
 name: Build & Deploy
 
 on:
-  push:
-    branches: [main]
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 
 concurrency:
