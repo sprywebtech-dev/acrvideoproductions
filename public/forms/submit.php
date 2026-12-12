@@ -55,10 +55,13 @@ $CONFIG = [
     'rate_window'  => 600, // seconds (10 minutes)
     // Where non-JavaScript submissions are sent afterwards.
     'thank_you'    => '/thank-you/',
+    // Demo/preview copies (npm run package:demo) set this to true via
+    // config.demo.php: no email is ever sent and the visitor always sees success.
+    'demo'         => false,
 ];
 
 // Server-side settings (not in git): deploy-generated first, then manual overrides.
-foreach (['config.deploy.php', 'config.local.php'] as $file) {
+foreach (['config.demo.php', 'config.deploy.php', 'config.local.php'] as $file) {
     $path = __DIR__ . '/' . $file;
     if (is_file($path)) {
         $override = require $path;
@@ -206,7 +209,10 @@ $headers = [
     'X-Mailer: ACR-Website',
 ];
 
-if (!$CONFIG['recipients']) {
+if ($CONFIG['demo']) {
+    $CONFIG['recipients'] = []; // never email from a demo copy
+}
+if (!$CONFIG['recipients'] && !$CONFIG['demo']) {
     error_log('[ACR forms] No recipients configured; submission saved to CSV only.');
 }
 $sent = $CONFIG['recipients'] && mail(
@@ -246,7 +252,7 @@ if ($CONFIG['csv_path']) {
     }
 }
 
-if (!$sent && !$stored) {
+if (!$sent && !$stored && !$CONFIG['demo']) {
     error_log('[ACR forms] Could not email or store a submission from ' . $ip);
     respond(false, 'Sorry, your message could not be sent.', 500);
 }

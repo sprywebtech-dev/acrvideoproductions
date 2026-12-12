@@ -10,6 +10,12 @@
  * ---------------------------------------------------------------------------
  */
 
+/**
+ * True when built with `npm run build:demo` (client preview copy).
+ * Demo builds are hidden from search engines. See astro.config.mjs.
+ */
+export const IS_DEMO: boolean = import.meta.env.DEMO_BUILD === true;
+
 export const SITE = {
   /** Business name exactly as it should appear in titles and schema. */
   name: 'ACR Video Productions',

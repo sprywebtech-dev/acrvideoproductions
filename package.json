@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:demo": "DEMO=true astro build",
     "preview": "astro preview",
     "serve": "astro build && php -S 127.0.0.1:4321 -t dist",
+    "package:demo": "node scripts/package-demo.mjs",
     "check": "astro check",
     "astro": "astro"
   },

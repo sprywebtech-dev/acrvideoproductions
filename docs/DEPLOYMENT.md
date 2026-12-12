@@ -98,6 +98,19 @@ can be switched to send through an SMTP account (e.g. Google Workspace) instead.
 9. ☐ Validate schema: <https://search.google.com/test/rich-results> on the homepage, a service page and `/faq/`.
 10. ☐ Add your GA4 ID in `src/components/seo/Analytics.astro` (optional).
 
+## Client preview (demo) copy
+
+To show the site to the client on another server before launch:
+
+```bash
+npm run package:demo
+```
+
+This creates `demo/acr-demo-site/` (and `demo/acr-demo-site.zip`). Upload the **contents** of that folder, including
+the hidden `.htaccess`, to the web root of any domain or subdomain with PHP. `demo/HOW-TO-UPLOAD.txt` has the details.
+The demo copy is hidden from Google (noindex + robots.txt), and its forms never send email. The `demo/` folder is
+git-ignored; re-run the command after every change.
+
 ## nginx-only Hestia templates
 
 If the domain uses nginx + PHP-FPM without Apache, `.htaccess` is ignored. Copy the nginx rules into Hestia's

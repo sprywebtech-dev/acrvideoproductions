@@ -1,5 +1,7 @@
 # Build output
 dist/
+# Client preview package (npm run package:demo)
+demo/
 .astro/
 
 # Dependencies

@@ -13,7 +13,7 @@
  * Description rules: 140-160 characters, include keyword + a call to action.
  * ---------------------------------------------------------------------------
  */
-import { SITE } from '@/config/site';
+import { SITE, IS_DEMO } from '@/config/site';
 
 interface Props {
   title: string;
@@ -32,7 +32,10 @@ interface Props {
   schema?: object[];
 }
 
-const { title, description, image = SITE.ogImage, imageAlt, noindex = false, ogType = 'website', publishedTime, modifiedTime, schema = [] } = Astro.props;
+const { title, description, image = SITE.ogImage, imageAlt, noindex: noindexProp = false, ogType = 'website', publishedTime, modifiedTime, schema = [] } = Astro.props;
+
+// Demo builds (client previews) are never indexed.
+const noindex = noindexProp || IS_DEMO;
 
 // Canonical = the page's own URL on the production domain (always with trailing slash).
 const canonical = new URL(Astro.url.pathname, SITE.url).href;

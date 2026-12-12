@@ -12,10 +12,15 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # --- Force HTTPS and the non-www domain -----------------------------------
-  RewriteCond %{HTTPS} off [OR]
-  RewriteCond %{HTTP_HOST} ^www\. [NC]
-  RewriteRule ^ https://acrvideoproductions.com%{REQUEST_URI} [L,R=301]
+  # --- Force the non-www domain, then HTTPS ---------------------------------
+  # Uses whatever domain the site is on (works for a demo/staging server too).
+  # The HTTPS rule only applies once an SSL certificate is installed; if a
+  # demo server has no certificate, comment out the two HTTPS lines.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # --- Redirects from old WordPress URLs ------------------------------------
   # Keep these so old links and Google results don't 404.
@@ -47,7 +52,7 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 # Block direct access to the private form config
-<FilesMatch "^config\.(local|deploy)\.php$">
+<FilesMatch "^config\.(local|deploy|demo)\.php$">
   Require all denied
 </FilesMatch>
 

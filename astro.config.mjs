@@ -8,6 +8,10 @@
  * - `trailingSlash: 'always'` + `build.format: 'directory'` keep every URL
  *   identical to the old WordPress URLs (e.g. /mediation-videos/), so existing
  *   Google rankings and backlinks carry over with no redirects needed.
+ * - DEMO MODE: `npm run build:demo` sets DEMO=true. The site is built with
+ *   noindex on every page and a robots.txt that blocks crawlers, so a client
+ *   preview on another server is never indexed by Google. Components read
+ *   the flag through IS_DEMO in src/config/site.ts.
  * - The sitemap integration writes /sitemap-index.xml on every build.
  *   Pages that should NOT be indexed (thank-you page, 404) are filtered out.
  * ---------------------------------------------------------------------------
@@ -15,8 +19,14 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
+const IS_DEMO = process.env.DEMO === 'true';
+
 export default defineConfig({
   site: 'https://acrvideoproductions.com',
+  vite: {
+    // Makes the demo flag available to every component at build time.
+    define: { 'import.meta.env.DEMO_BUILD': JSON.stringify(IS_DEMO) },
+  },
   trailingSlash: 'always',
   build: {
     format: 'directory',
