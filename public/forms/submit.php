@@ -145,6 +145,9 @@ if ($started > 0 && (time() - $started) < (int) $CONFIG['min_seconds']) {
 // 3. Rate limit per IP (stored next to the CSV, outside the web root).
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 $rateDir = $CONFIG['csv_path'] ? dirname($CONFIG['csv_path']) : sys_get_temp_dir();
+if (!is_dir($rateDir)) {
+    @mkdir($rateDir, 0750, true);
+}
 $rateFile = rtrim($rateDir, '/') . '/.form-rate-' . md5($ip);
 $now = time();
 $hits = [];
@@ -217,6 +220,10 @@ $sent = $CONFIG['recipients'] && mail(
 // --- Store submission (CSV) -------------------------------------------------
 $stored = false;
 if ($CONFIG['csv_path']) {
+    $csvDir = dirname($CONFIG['csv_path']);
+    if (!is_dir($csvDir)) {
+        @mkdir($csvDir, 0750, true);
+    }
     $isNew = !is_file($CONFIG['csv_path']);
     $fh = @fopen($CONFIG['csv_path'], 'a');
     if ($fh) {

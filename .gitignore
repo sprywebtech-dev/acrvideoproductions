@@ -13,6 +13,8 @@ npm-debug.log*
 .env.*
 !.env.example
 public/forms/config.local.php
+# Local form submissions (created by npm run serve)
+private/
 
 # Original WordPress exports (kept locally for reference only; contain form submissions)
 exports/

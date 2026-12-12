@@ -28,7 +28,7 @@ npm run check      # type-check every file (run before committing)
 ```
 
 > The contact forms post to a PHP script, which `npm run dev` can't run. Use `npm run serve` to test forms locally
-> (needs PHP installed). Locally, emails aren't sent; submissions go to `private/form-submissions.csv` next to the project folder.
+> (needs PHP installed). Locally, emails aren't sent; submissions are saved to `private/form-submissions.csv` in the project folder (git-ignored).
 
 ## Project structure
 
