@@ -22,7 +22,7 @@
     {
       "binding": "DB",
       "database_name": "acr-leads",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "c9cd8169-a85e-4bc6-888f-01867af6ed15",
       "migrations_dir": "migrations"
     }
   ],
