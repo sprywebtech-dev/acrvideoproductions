@@ -7,6 +7,10 @@ demo/
 # Dependencies
 node_modules/
 
+# Cloudflare Wrangler (local dev state and local secrets)
+.wrangler/
+.dev.vars
+
 # Logs
 npm-debug.log*
 

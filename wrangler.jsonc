@@ -1,0 +1,30 @@
+// wrangler.jsonc — Cloudflare Workers config for acrvideoproductions.com
+// Static pages come from dist/ (npm run build). The Worker in worker/index.js
+// only runs for the paths in assets.run_worker_first. See docs/DEPLOYMENT.md.
+{
+  "name": "acr-video-productions",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash",
+    "run_worker_first": ["/forms/*", "/"]
+  },
+  "vars": {
+    "FROM_EMAIL": "noreply@acrvideoproductions.com",
+    "FROM_NAME": "ACR Video Productions Website",
+    "SUBJECT": "New Lead - ACR Video Productions"
+  },
+  // Secrets (set in the dashboard, never in this file): BREVO_API_KEY, FORM_RECIPIENTS
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "acr-leads",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

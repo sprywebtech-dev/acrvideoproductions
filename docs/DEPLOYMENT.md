@@ -1,130 +1,107 @@
-# Deployment: GitHub → Hestia VPS
+# Deployment: GitHub → Cloudflare
 
-The site is plain static files plus one PHP script (`/forms/submit.php`). Any Hestia web template with PHP works.
+The site runs entirely on Cloudflare's free tier. There is no server to maintain.
 
 ```
- your computer ──git push──▶ GitHub ──Actions: npm run build + rsync over SSH──▶ Hestia: public_html/
+ your computer ──git push──▶ GitHub ──Cloudflare Workers Builds: npm run build + wrangler deploy──▶ live site
 ```
 
-## 1. Put the project on GitHub
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Pages, images, PDF | Cloudflare static assets (`dist/`) | Free and unlimited requests |
+| Forms (`/forms/submit.php`) | Worker in `worker/index.js` | Emails via Brevo API, saves every lead to D1 |
+| Old WordPress redirects | `public/_redirects` + `?page_id=` in the Worker | |
+| Security and cache headers | `public/_headers` | |
+| Promo video (38 MB) | R2 bucket `acr-media` → `media.acrvideoproductions.com` | Over the 25 MiB per-file limit for site files |
+| Form leads backup | D1 database `acr-leads`, table `leads` | |
+
+Every push to `main` deploys automatically. Pushes to other branches get a preview URL.
+
+## One-time setup
+
+### 1. R2: the promo video
+
+1. Cloudflare dashboard → **R2 Object Storage** → **Create bucket** → name `acr-media`.
+2. Open the bucket → **Upload** → `public/media/box-office-verdict.mp4`.
+3. Bucket → **Settings** → **Custom Domains** → **Add** → `media.acrvideoproductions.com`.
+4. Check `https://media.acrvideoproductions.com/box-office-verdict.mp4` plays.
+
+The site links to it via `promoVideo` in `src/config/site.ts`. The file stays in `public/media/` for the
+Hestia demo copy, but `public/.assetsignore` keeps it out of the Cloudflare upload.
+
+### 2. D1: the leads database
+
+1. Dashboard → **Storage & Databases → D1** → **Create database** → name `acr-leads`.
+2. Open it → **Console** → paste the contents of `migrations/0001_create_leads.sql` → **Execute**.
+3. Copy the **Database ID** into `wrangler.jsonc` (replace `REPLACE_WITH_D1_DATABASE_ID`), commit and push.
+
+### 3. Worker: connect the GitHub repo
+
+1. Dashboard → **Workers & Pages** → **Create** → **Import a repository** → GitHub →
+   `sprywebtech-dev/acrvideoproductions`.
+2. Project name: `acr-video-productions` (must match `name` in `wrangler.jsonc`).
+3. Build command: `npm run build` · Deploy command: `npx wrangler deploy` · Branch: `main`.
+
+### 4. Secrets
+
+Worker → **Settings → Variables and Secrets** → **Add**, type **Secret**:
+
+| Name | Value |
+| --- | --- |
+| `BREVO_API_KEY` | Brevo API key (`xkeysib-...`) |
+| `FORM_RECIPIENTS` | `jay@acrproductions.com` (comma-separate for more than one) |
+
+The repository is public, so these never go in the code. The sender address
+(`noreply@acrvideoproductions.com`, set in `wrangler.jsonc` → `vars`) must be on a domain authenticated in Brevo.
+
+### 5. Test on the preview URL
+
+Open the `*.workers.dev` URL Cloudflare shows. Click through the pages, submit each form (homepage hero, footer,
+"Email Us Today" popup, contact page) and confirm the email arrives and the lead is in D1 (see below).
+
+### 6. Go live
+
+1. Worker → **Settings → Domains & Routes** → **Add** → **Custom domain** → `acrvideoproductions.com`.
+   This replaces the A record pointing at the old WordPress server. Add `www.acrvideoproductions.com` too.
+2. **Rules → Redirect Rules** → template **Redirect from WWW to root** (301).
+3. **SSL/TLS → Edge Certificates** → turn on **Always Use HTTPS**.
+
+**Roll back:** remove the custom domain and restore the old A record (`131.186.0.120`, DNS only).
+
+## Viewing leads
+
+D1 → `acr-leads` → **Console**:
+
+```sql
+SELECT datetime(created_at, 'unixepoch') AS date, form_name, name, first_name, last_name,
+       email, phone, message, case_details, page_url, email_sent
+FROM leads ORDER BY id DESC LIMIT 50;
+```
+
+`email_sent = 0` means Brevo did not accept that email. Check the Worker's **Logs** tab for the reason.
+
+## Go-live checklist
+
+1. ☐ Back up the WordPress site and export any Breakdance form submissions you want to keep.
+2. ☐ Every page loads on the live domain; a missing page shows the branded 404.
+3. ☐ Each form sends an email to the recipients and appears in D1.
+4. ☐ The e-book popup appears near the bottom of a page; the PDF downloads; the promo video plays.
+5. ☐ Redirects: `/sample-page/` → `/`, `/lawfirm-marketing/` → `/law-firm-marketing/`, `/?page_id=81` →
+   `/day-in-the-life-video-production-services/`, the old PDF URL → `/media/box-office-verdict.pdf`.
+6. ☐ Google Search Console: submit `https://acrvideoproductions.com/sitemap-index.xml`.
+7. ☐ Validate schema: <https://search.google.com/test/rich-results>.
+
+## Testing the Worker locally
 
 ```bash
-cd "acr"
-git init -b main
-git add .
-git commit -m "Initial Astro site"
-# Create an empty PRIVATE repo on github.com first, then:
-git remote add origin git@github.com:<you>/acr-video-productions.git
-git push -u origin main
+npm run build
+npx wrangler d1 migrations apply acr-leads --local
+npx wrangler dev
 ```
 
-`exports/` (the WordPress export, which contains old form submissions with personal data) is in `.gitignore` and won't be uploaded.
-
-## 2. Prepare the Hestia server (one time)
-
-1. **Web domain:** in Hestia, make sure `acrvideoproductions.com` exists under the user (e.g. `acr`), with
-   **SSL (Let's Encrypt)** and **Force HTTPS** enabled.
-   - Web template: `default` (nginx + Apache) is recommended so `public/.htaccess` handles redirects.
-   - If you use an nginx + PHP-FPM template instead, see [nginx-only setup](#nginx-only-hestia-templates).
-2. **PHP:** set the domain's backend template to **PHP 8.1 or newer** (8.2/8.3 recommended).
-3. **Deploy SSH key:** on your computer, create a key only for deployments:
-   ```bash
-   ssh-keygen -t ed25519 -f ~/.ssh/acr_deploy -C "github-actions-acr" -N ""
-   ```
-   In Hestia → *User → Edit → SSH keys*, add the contents of `~/.ssh/acr_deploy.pub`.
-   Make sure the user has SSH access enabled (*User → Advanced → SSH access: bash*).
-4. **Back up and clear WordPress** when you're ready to switch (see the cut-over checklist below).
-
-## 3. Add GitHub secrets
-
-GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**:
-
-| Secret | Example |
-| --- | --- |
-| `SSH_HOST` | `203.0.113.10` (server IP or hostname) |
-| `SSH_PORT` | `22` |
-| `SSH_USER` | `acr` (the Hestia user that owns the domain) |
-| `SSH_PRIVATE_KEY` | contents of `~/.ssh/acr_deploy` (the private key, including the BEGIN/END lines) |
-| `DEPLOY_PATH` | `/home/acr/web/acrvideoproductions.com/public_html/` (**trailing slash required**) |
-| `FORM_RECIPIENTS` | email address(es) that receive leads, comma-separated (e.g. the address the old Breakdance forms used) |
-
-> The repository is **public**, so lead recipient addresses are kept in the `FORM_RECIPIENTS` secret, never in the code.
-
-Run **Actions → Build & Deploy → Run workflow**. Deploys are **manual** for now; to deploy automatically on every push, uncomment the `push:` trigger at the top of `.github/workflows/deploy.yml`.
-
-> ⚠️ The deploy uses `rsync --delete`: anything in `public_html` that isn't part of the build is removed
-> (except `forms/config.local.php`, `.well-known/` and `cgi-bin/`). Back up WordPress first.
-
-## 4. Forms and email
-
-The forms post to `/forms/submit.php`, which:
-- emails the lead to the addresses in the `FORM_RECIPIENTS` secret
-- saves every submission to `/home/<user>/web/acrvideoproductions.com/private/form-submissions.csv`
-  (outside the public folder; download it via Hestia's file manager or SFTP)
-- blocks spam with a honeypot field, minimum fill time and per-IP rate limit
-
-**Change recipients:** update the `FORM_RECIPIENTS` secret and re-run the deploy, or create this file on the
-server, which overrides everything and survives deploys:
-
-```php
-<?php
-// /home/acr/web/acrvideoproductions.com/public_html/forms/config.local.php
-return [
-    'recipients' => ['you@example.com', 'another@example.com'],
-];
-```
-
-Any key in the `$CONFIG` array at the top of `submit.php` can be overridden this way.
-
-**Make sure email is delivered (not spam):**
-1. Hestia → *Mail* → add `acrvideoproductions.com` as a mail domain (enables DKIM).
-2. Publish the SPF, DKIM and DMARC DNS records Hestia shows (automatic if Hestia hosts the DNS).
-3. Submit a test form, then check the inbox **and** the CSV file.
-
-If outgoing mail from the VPS is blocked by your provider, the CSV still captures every lead. Ask and the handler
-can be switched to send through an SMTP account (e.g. Google Workspace) instead.
-
-## 5. DNS and go-live cut-over checklist
-
-1. ☐ Back up the WordPress site (Hestia → *Backups*, or download `public_html` + database).
-2. ☐ Export WordPress form submissions you want to keep (Breakdance → Form Submissions).
-3. ☐ Deploy (step 3). Visit `https://acrvideoproductions.com/` and click through every page.
-4. ☐ Submit each form: homepage hero, footer, "Email Us Today" popup, contact page. Confirm email + CSV.
-5. ☐ Scroll to the bottom of a page: the e-book popup appears and the PDF downloads.
-6. ☐ Test redirects: `/sample-page/` → `/`, `/lawfirm-marketing/` → `/law-firm-marketing/`,
-   and the old PDF URL `/wp-content/uploads/2026/02/box-office-verdict.pdf` → `/media/box-office-verdict.pdf`.
-7. ☐ Test a missing page shows the branded 404.
-8. ☐ Google Search Console: submit `https://acrvideoproductions.com/sitemap-index.xml`.
-9. ☐ Validate schema: <https://search.google.com/test/rich-results> on the homepage, a service page and `/faq/`.
-10. ☐ Add your GA4 ID in `src/components/seo/Analytics.astro` (optional).
+Put test secrets in a `.dev.vars` file (git-ignored): `BREVO_API_KEY=...` and `FORM_RECIPIENTS=...`.
 
 ## Client preview (demo) copy
 
-To show the site to the client on another server before launch:
-
-```bash
-npm run package:demo
-```
-
-This creates `demo/acr-demo-site/` (and `demo/acr-demo-site.zip`). Upload the **contents** of that folder, including
-the hidden `.htaccess`, to the web root of any domain or subdomain with PHP. `demo/HOW-TO-UPLOAD.txt` has the details.
-The demo copy is hidden from Google (noindex + robots.txt), and its forms never send email. The `demo/` folder is
-git-ignored; re-run the command after every change.
-
-## nginx-only Hestia templates
-
-If the domain uses nginx + PHP-FPM without Apache, `.htaccess` is ignored. Copy the nginx rules into Hestia's
-custom include and restart nginx:
-
-```bash
-# as root on the server
-cp deploy/nginx-acr.conf /home/acr/conf/web/acrvideoproductions.com/nginx.ssl.conf_acr
-v-restart-web
-```
-
-Hestia's nginx templates already serve `index.html` for directory URLs and pass `.php` to PHP-FPM.
-
-## Rolling back
-
-Every deploy is a git commit. To roll back, revert the bad commit on GitHub (or `git revert <sha> && git push`);
-the previous version redeploys automatically.
+`npm run package:demo` still builds a PHP/Apache copy for any Hestia domain (uses `public/forms/submit.php` and
+`public/.htaccess`). See `demo/HOW-TO-UPLOAD.txt` after running it.

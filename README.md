@@ -34,14 +34,17 @@ npm run package:demo  # client preview copy for any server → demo/ (see docs/D
 ## Project structure
 
 ```
-├── .github/workflows/deploy.yml   Deploy to the Hestia server (manual "Run workflow" for now)
 ├── astro.config.mjs               Site URL, sitemap, URL format (trailing slashes)
-├── deploy/nginx-acr.conf          nginx redirects/headers (only for nginx-only Hestia templates)
-├── docs/                          Editing, deployment and SEO guides
+├── docs/                          Editing, deployment (Cloudflare) and SEO guides
+├── migrations/                    D1 database table for form leads
+├── worker/index.js                Cloudflare Worker: form handler (Brevo + D1) and ?page_id= redirects
+├── wrangler.jsonc                 Cloudflare config (static assets, D1, Worker paths)
 ├── public/                        Files copied to the site as-is
-│   ├── .htaccess                  Apache: redirects from old WordPress URLs, caching, security headers
-│   ├── forms/submit.php           Form handler: emails leads + saves them to a CSV
-│   ├── media/                     E-book PDF, promo video and poster, book cover
+│   ├── _redirects, _headers       Cloudflare: old WordPress URL redirects, security + cache headers
+│   ├── .assetsignore              Build files NOT uploaded to Cloudflare (.htaccess, PHP, promo video)
+│   ├── .htaccess                  Apache rules, only used by the Hestia demo copy
+│   ├── forms/submit.php           PHP form handler, only used by the Hestia demo copy
+│   ├── media/                     E-book PDF, video poster, book cover (promo video lives in R2)
 │   ├── robots.txt, favicons, og-default.jpg (social share image)
 └── src/
     ├── assets/images/             Images optimized automatically by Astro (WebP, responsive sizes)

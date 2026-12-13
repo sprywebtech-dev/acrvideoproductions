@@ -65,6 +65,12 @@ export const SITE = {
 
   /** Path of the Box Office Verdict e-book PDF (in /public/media). */
   ebookPdf: '/media/box-office-verdict.pdf',
+  /**
+   * Box Office Verdict promo video. Hosted in Cloudflare R2 (bucket
+   * "acr-media", public at media.acrvideoproductions.com) because it is over
+   * Cloudflare's 25 MiB per-file limit for site files.
+   */
+  promoVideo: 'https://media.acrvideoproductions.com/box-office-verdict.mp4',
 } as const;
 
 /**

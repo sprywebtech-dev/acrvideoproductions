@@ -1,0 +1,20 @@
+# public/_redirects — Cloudflare redirects from old WordPress URLs (301).
+# The old homepage ?page_id= links are handled in worker/index.js
+# (this file can't match query strings).
+/sample-page/            /                      301
+/sample-page             /                      301
+/lawfirm-marketing/      /law-firm-marketing/   301
+/lawfirm-marketing       /law-firm-marketing/   301
+/box-office-verdict-2/   /box-office-verdict/   301
+/box-office-verdict-2    /box-office-verdict/   301
+/feed/                   /blog/                 301
+/feed                    /blog/                 301
+/wp-content/uploads/2026/02/box-office-verdict.pdf  /media/box-office-verdict.pdf  301
+/wp-content/uploads/2026/02/bov_opz.mp4  https://media.acrvideoproductions.com/box-office-verdict.mp4  301
+/media/box-office-verdict.mp4  https://media.acrvideoproductions.com/box-office-verdict.mp4  301
+/category/*              /                      301
+/author/*                /                      301
+/tag/*                   /                      301
+/wp-admin/*              /                      301
+/wp-admin                /                      301
+/wp-login.php            /                      301

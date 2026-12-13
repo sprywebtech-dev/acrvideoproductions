@@ -15,7 +15,7 @@
  *
  * FILES (in /public/media):
  *  - box-office-verdict.pdf          the e-book
- *  - box-office-verdict.mp4          promo video
+ *  - promo video: SITE.promoVideo (Cloudflare R2, see src/config/site.ts)
  *  - box-office-verdict-poster.webp  video poster frame
  * ---------------------------------------------------------------------------
  */
@@ -45,7 +45,7 @@ import cover from '@/assets/images/box-office-verdict-bookcover.png';
           height="338"
           data-popup-video
         >
-          <source src="/media/box-office-verdict.mp4" type="video/mp4" />
+          <source src={SITE.promoVideo} type="video/mp4" />
           Your browser does not support embedded video.
         </video>
       </div>

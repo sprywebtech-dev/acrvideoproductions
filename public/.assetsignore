@@ -1,0 +1,6 @@
+# public/.assetsignore — files in dist/ that are NOT uploaded to Cloudflare.
+# (Kept in the build for the Hestia/PHP demo copy, see npm run package:demo.)
+.htaccess
+forms/
+# Over Cloudflare's 25 MiB file limit; served from R2 instead (media.acrvideoproductions.com)
+media/box-office-verdict.mp4
