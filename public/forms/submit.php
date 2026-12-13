@@ -29,10 +29,18 @@
  *
  *   If no recipients are configured, submissions are still saved to the CSV.
  *
- * EMAIL DELIVERABILITY
- *   Uses PHP mail(), which on Hestia sends through the server's Exim.
- *   Add the domain under Hestia → Mail and publish its SPF/DKIM records,
- *   or emails may land in spam. See docs/DEPLOYMENT.md.
+ * EMAIL DELIVERY (Brevo)
+ *   Outbound port 25 is blocked on the OCI server, so mail is sent through
+ *   Brevo's transactional email API over HTTPS. The API key is NEVER stored
+ *   in this file or in git. Put it in forms/config.local.php on the server:
+ *
+ *        <?php return [
+ *            'recipients'    => ['you@example.com'],
+ *            'brevo_api_key' => 'xkeysib-...',
+ *        ];
+ *
+ *   The from_email address must be a sender/domain verified in Brevo.
+ *   If no API key is set, it falls back to PHP mail().
  * ---------------------------------------------------------------------------
  */
 
@@ -58,6 +66,8 @@ $CONFIG = [
     // Demo/preview copies (npm run package:demo) set this to true via
     // config.demo.php: no email is ever sent and the visitor always sees success.
     'demo'         => false,
+    // Brevo transactional API key. Set ONLY in config.local.php on the server.
+    'brevo_api_key' => '',
 ];
 
 // Server-side settings (not in git): deploy-generated first, then manual overrides.
@@ -215,13 +225,58 @@ if ($CONFIG['demo']) {
 if (!$CONFIG['recipients'] && !$CONFIG['demo']) {
     error_log('[ACR forms] No recipients configured; submission saved to CSV only.');
 }
-$sent = $CONFIG['recipients'] && mail(
-    implode(', ', $CONFIG['recipients']),
-    '=?UTF-8?B?' . base64_encode($subject) . '?=',
-    $body,
-    implode("\r\n", $headers),
-    '-f' . $CONFIG['from_email']
-);
+/** Send through Brevo's transactional email API. Returns true on success. */
+function send_via_brevo(array $cfg, string $subject, string $body, string $replyTo, string $replyName): bool
+{
+    if (!function_exists('curl_init')) {
+        error_log('[ACR forms] PHP curl extension missing; cannot use Brevo.');
+        return false;
+    }
+    $payload = [
+        'sender'      => ['name' => $cfg['from_name'], 'email' => $cfg['from_email']],
+        'to'          => array_map(fn ($r) => ['email' => $r], $cfg['recipients']),
+        'replyTo'     => array_filter(['email' => $replyTo, 'name' => $replyName]),
+        'subject'     => $subject,
+        'textContent' => $body,
+    ];
+    $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => [
+            'accept: application/json',
+            'content-type: application/json',
+            'api-key: ' . $cfg['brevo_api_key'],
+        ],
+        CURLOPT_POSTFIELDS     => json_encode($payload),
+    ]);
+    $response = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+    if ($status >= 200 && $status < 300) {
+        return true;
+    }
+    error_log('[ACR forms] Brevo send failed (HTTP ' . $status . '): ' . ($err ?: (string) $response));
+    return false;
+}
+
+$replyName = trim(($data['name'] ?? '') ?: (($data['first_name'] ?? '') . ' ' . ($data['last_name'] ?? '')));
+
+if (!$CONFIG['recipients']) {
+    $sent = false;
+} elseif ($CONFIG['brevo_api_key'] !== '') {
+    $sent = send_via_brevo($CONFIG, $subject, $body, $email, $headerSafe($replyName));
+} else {
+    $sent = mail(
+        implode(', ', $CONFIG['recipients']),
+        '=?UTF-8?B?' . base64_encode($subject) . '?=',
+        $body,
+        implode("\r\n", $headers),
+        '-f' . $CONFIG['from_email']
+    );
+}
 
 // --- Store submission (CSV) -------------------------------------------------
 $stored = false;
