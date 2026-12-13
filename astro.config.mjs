@@ -30,8 +30,8 @@ export default defineConfig({
   trailingSlash: 'always',
   build: {
     format: 'directory',
-    // Inline small stylesheets to avoid render-blocking requests (faster LCP).
-    inlineStylesheets: 'auto',
+    // Inline all CSS (only ~7 KB) so no stylesheet request blocks rendering.
+    inlineStylesheets: 'always',
   },
   // Prefetch internal links on hover so page changes feel instant.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },

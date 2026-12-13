@@ -40,7 +40,7 @@ const {
             <ul class="checklist">{s.bullets.map((b) => <li>{b}</li>)}</ul>
             {s.href && (
               <a class="service-more" href={s.href} aria-hidden="true" tabindex="-1">
-                Learn more <Icon name="arrow" size={16} />
+                Learn more<span class="sr-only"> about {s.title}</span> <Icon name="arrow" size={16} />
               </a>
             )}
           </article>

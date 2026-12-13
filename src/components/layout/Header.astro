@@ -22,7 +22,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
 
 <header class="site-header" data-header>
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label={`${SITE.name}, home`}>
+    <a class="brand" href="/">
       <Image src={logo} alt="" width={30} height={52} class="brand-mark" loading="eager" />
       <span class="brand-text">
         <span class="brand-name">ACR</span>
@@ -72,7 +72,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     <div class="header-actions">
       <a class="header-phone" href={`tel:${SITE.phone.tel}`}>
         <Icon name="phone" size={18} />
-        <span>{SITE.phone.display}</span>
+        <span><span class="sr-only">Call </span>{SITE.phone.display}</span>
       </a>
       <a class="btn header-cta" href="#acr-footer-contact">Free Case Analysis</a>
       <button class="nav-toggle" aria-controls="site-nav" aria-expanded="false" data-nav-toggle>
@@ -151,7 +151,15 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
   .nav-toggle[aria-expanded='true'] .icon-close { display: block; }
   .nav-mobile-cta { display: none; }
 
-  @media (max-width: 1240px) { .header-phone span { display: none; } }
+  /* Icon-only on smaller screens: the number stays in the accessibility tree
+     (visually hidden, not display:none) so the link always has a name. */
+  @media (max-width: 1240px) {
+    .header-phone { min-width: 44px; min-height: 44px; justify-content: center; }
+    .header-phone span {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+  }
 
   /* Mobile drawer */
   @media (max-width: 1080px) {

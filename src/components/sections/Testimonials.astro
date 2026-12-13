@@ -80,9 +80,11 @@ const { ivory = false } = Astro.props;
   .arrow { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); color: var(--navy-800); display: grid; place-items: center; cursor: pointer; transition: 0.2s; }
   .arrow:hover { background: var(--navy-800); color: var(--white); border-color: var(--navy-800); }
   .prev :global(svg) { transform: rotate(180deg); }
-  .dots { display: flex; gap: 0.5rem; }
-  .dots button { width: 10px; height: 10px; border-radius: 999px; border: 0; padding: 0; background: #cfd5de; cursor: pointer; transition: 0.3s; }
-  .dots button[aria-current='true'] { width: 28px; background: var(--gold-500); }
+  .dots { display: flex; gap: 0; /* spacing comes from the buttons' padding */ }
+  /* 24px tap target (WCAG 2.5.8); the visible dot is drawn by ::before */
+  .dots button { min-width: 24px; height: 24px; border: 0; padding: 0 3px; background: none; cursor: pointer; display: grid; place-items: center; }
+  .dots button::before { content: ''; width: 10px; height: 10px; border-radius: 999px; background: #cfd5de; transition: 0.3s; }
+  .dots button[aria-current='true']::before { width: 28px; background: var(--gold-500); }
 </style>
 
 <script>
