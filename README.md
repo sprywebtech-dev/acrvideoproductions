@@ -4,12 +4,12 @@ The marketing website for **ACR Video Productions** ([acrvideoproductions.com](h
 day in the life videos, mediation videos and settlement documentaries for personal injury attorneys.
 
 It's a static [Astro](https://astro.build) site, rebuilt from the original WordPress/Breakdance site. It is fast,
-secure (no database or WordPress to patch), and deploys to the Hestia VPS from GitHub.
+secure (no database or WordPress to patch), and deploys to Cloudflare automatically on every push to GitHub `main`.
 
 | Guide | What's in it |
 | --- | --- |
 | [docs/EDITING.md](docs/EDITING.md) | **Start here.** How to change text, phone numbers, menus, FAQs, testimonials, images, and add blog posts |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | GitHub + Hestia setup, automatic deploys, forms/email, DNS cut-over checklist |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | GitHub + Cloudflare setup, automatic deploys, forms/email (Brevo + D1), go-live checklist |
 | [docs/SEO.md](docs/SEO.md) | Keyword map, schema, redirects, competitor notes and next SEO steps |
 
 ---
@@ -25,6 +25,8 @@ npm run build      # build the production site into /dist
 npm run preview    # preview the production build
 npm run serve      # build + serve with PHP so the forms work → http://127.0.0.1:4321
 npm run check      # type-check every file (run before committing)
+npm run db:migrate    # create/update the D1 leads table on Cloudflare
+npm run leads         # show the 20 newest form leads from D1
 npm run package:demo  # client preview copy for any server → demo/ (see docs/DEPLOYMENT.md)
 ```
 

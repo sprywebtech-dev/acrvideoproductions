@@ -21,8 +21,8 @@ Every push to `main` deploys automatically. Pushes to other branches get a previ
 
 ### 1. R2: the promo video
 
-1. Cloudflare dashboard → **R2 Object Storage** → **Create bucket** → name `acr-media`.
-2. Open the bucket → **Upload** → `public/media/box-office-verdict.mp4`.
+1. `npx wrangler r2 bucket create acr-media`
+2. `npx wrangler r2 object put acr-media/box-office-verdict.mp4 --file public/media/box-office-verdict.mp4 --remote`
 3. Bucket → **Settings** → **Custom Domains** → **Add** → `media.acrvideoproductions.com`.
 4. Check `https://media.acrvideoproductions.com/box-office-verdict.mp4` plays.
 
@@ -31,9 +31,13 @@ Hestia demo copy, but `public/.assetsignore` keeps it out of the Cloudflare uplo
 
 ### 2. D1: the leads database
 
-1. Dashboard → **Storage & Databases → D1** → **Create database** → name `acr-leads`.
-2. Open it → **Console** → paste the contents of `migrations/0001_create_leads.sql` → **Execute**.
-3. Copy the **Database ID** into `wrangler.jsonc` (replace `REPLACE_WITH_D1_DATABASE_ID`), commit and push.
+```bash
+npx wrangler d1 create acr-leads     # copy the database_id it prints into wrangler.jsonc
+npm run db:migrate                   # creates the leads table (and records the migration)
+```
+
+Use the migrate command rather than pasting the SQL into the dashboard console: the console creates the
+table but doesn't record the migration, so Wrangler keeps reporting it as pending.
 
 ### 3. Worker: connect the GitHub repo
 
@@ -44,7 +48,12 @@ Hestia demo copy, but `public/.assetsignore` keeps it out of the Cloudflare uplo
 
 ### 4. Secrets
 
-Worker → **Settings → Variables and Secrets** → **Add**, type **Secret**:
+Run each one and paste the value when asked (or use Worker → **Settings → Variables and Secrets**):
+
+```bash
+npx wrangler secret put BREVO_API_KEY
+npx wrangler secret put FORM_RECIPIENTS
+```
 
 | Name | Value |
 | --- | --- |
@@ -70,7 +79,7 @@ Open the `*.workers.dev` URL Cloudflare shows. Click through the pages, submit e
 
 ## Viewing leads
 
-D1 → `acr-leads` → **Console**:
+Quickest: `npm run leads` (the 20 newest). Or D1 → `acr-leads` → **Console**:
 
 ```sql
 SELECT datetime(created_at, 'unixepoch') AS date, form_name, name, first_name, last_name,
