@@ -3,6 +3,8 @@
 // only runs for the paths in assets.run_worker_first. See docs/DEPLOYMENT.md.
 {
   "name": "acr-video-productions",
+  // Sprywebtech Cloudflare account (the wrangler login can see several accounts; this picks the right one)
+  "account_id": "2db90d096d00b8ac873e13f5dce08fdc",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
