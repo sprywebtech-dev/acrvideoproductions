@@ -9,6 +9,9 @@
  *
  *   /forms/*  →  the form handler (replaces public/forms/submit.php)
  *   /         →  homepage, only to redirect old WordPress ?page_id= links
+ *   /google…html → Google Search Console ownership file (doug@sprywebtech.com).
+ *                  Served here because html_handling would 307 it to a
+ *                  trailing-slash URL, which Google's check does not accept.
  *
  * FORM HANDLER (POST /forms/submit.php — same URL the forms already use)
  *   1. Spam checks: honeypot field, minimum fill time, per-IP rate limit.
@@ -52,6 +55,9 @@ const RATE_LIMIT = 5; // max leads per IP...
 const RATE_WINDOW = 600; // ...within this many seconds (10 minutes)
 const THANK_YOU = '/thank-you/';
 
+/** Google Search Console HTML-file verification (must be served as-is, no redirect). */
+const GSC_FILE = 'google367b99eadf64fbc7.html';
+
 /** Old WordPress ?page_id= links on the homepage → new URLs. */
 const PAGE_ID_REDIRECTS = {
   79: '/about-acr-productions/',
@@ -69,6 +75,12 @@ export default {
       const target = PAGE_ID_REDIRECTS[url.searchParams.get('page_id')];
       if (target) return Response.redirect(url.origin + target, 301);
       return env.ASSETS.fetch(request);
+    }
+
+    if (url.pathname === '/' + GSC_FILE) {
+      return new Response(`google-site-verification: ${GSC_FILE}`, {
+        headers: { 'content-type': 'text/html; charset=utf-8' },
+      });
     }
 
     if (url.pathname === '/forms/submit.php') {
