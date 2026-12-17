@@ -19,7 +19,7 @@
     "FROM_NAME": "ACR Video Productions Website",
     "SUBJECT": "New Lead - ACR Video Productions",
     // Hostnames Turnstile tokens may come from (never localhost here; override in .dev.vars)
-    "TURNSTILE_HOSTNAMES": "acrvideoproductions.com,www.acrvideoproductions.com,acr-video-productions.doug-2db.workers.dev"
+    "TURNSTILE_HOSTNAMES": "acrvideoproductions.com,www.acrvideoproductions.com"
   },
   // Secrets (set with `npx wrangler secret put`, never in this file): BREVO_API_KEY, FORM_RECIPIENTS, TURNSTILE_SECRET
   "d1_databases": [

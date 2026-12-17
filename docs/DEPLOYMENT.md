@@ -63,8 +63,8 @@ npx wrangler secret put TURNSTILE_SECRET
 | `TURNSTILE_SECRET` | Secret key of the Turnstile widget (Cloudflare dashboard → Turnstile). Without it every form is rejected. |
 
 **Turnstile:** the site key is in `src/config/site.ts` (`turnstileSiteKey`). The widget's hostnames in the dashboard and
-`TURNSTILE_HOSTNAMES` in `wrangler.jsonc` must both list every domain the forms are sent from (live domain, `www`,
-the `*.workers.dev` URL). A new domain needs adding in both places.
+`TURNSTILE_HOSTNAMES` in `wrangler.jsonc` must both list every domain the forms are sent from (live domain and `www`).
+A new domain needs adding in both places. The `*.workers.dev` URL is not on the widget, so forms there cannot send.
 
 The repository is public, so these never go in the code. The sender address
 (`noreply@acrvideoproductions.com`, set in `wrangler.jsonc` → `vars`) must be on a domain authenticated in Brevo.
