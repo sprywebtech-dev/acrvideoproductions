@@ -53,12 +53,18 @@ Run each one and paste the value when asked (or use Worker → **Settings → Va
 ```bash
 npx wrangler secret put BREVO_API_KEY
 npx wrangler secret put FORM_RECIPIENTS
+npx wrangler secret put TURNSTILE_SECRET
 ```
 
 | Name | Value |
 | --- | --- |
 | `BREVO_API_KEY` | Brevo API key (`xkeysib-...`) |
 | `FORM_RECIPIENTS` | `jay@acrproductions.com` (comma-separate for more than one) |
+| `TURNSTILE_SECRET` | Secret key of the Turnstile widget (Cloudflare dashboard → Turnstile). Without it every form is rejected. |
+
+**Turnstile:** the site key is in `src/config/site.ts` (`turnstileSiteKey`). The widget's hostnames in the dashboard and
+`TURNSTILE_HOSTNAMES` in `wrangler.jsonc` must both list every domain the forms are sent from (live domain, `www`,
+the `*.workers.dev` URL). A new domain needs adding in both places.
 
 The repository is public, so these never go in the code. The sender address
 (`noreply@acrvideoproductions.com`, set in `wrangler.jsonc` → `vars`) must be on a domain authenticated in Brevo.
@@ -109,6 +115,9 @@ npx wrangler dev
 ```
 
 Put test secrets in a `.dev.vars` file (git-ignored): `BREVO_API_KEY=...` and `FORM_RECIPIENTS=...`.
+For Turnstile, use Cloudflare's always-pass test keys: build with
+`PUBLIC_TURNSTILE_SITEKEY=1x00000000000000000000AA npm run build`, and in `.dev.vars` set
+`TURNSTILE_SECRET=1x0000000000000000000000000000000AA` and `TURNSTILE_HOSTNAMES=example.com` (test keys always report that hostname).
 
 ## Client preview (demo) copy
 

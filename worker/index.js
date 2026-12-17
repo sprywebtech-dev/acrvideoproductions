@@ -14,7 +14,8 @@
  *                  trailing-slash URL, which Google's check does not accept.
  *
  * FORM HANDLER (POST /forms/submit.php — same URL the forms already use)
- *   1. Spam checks: honeypot field, minimum fill time, per-IP rate limit.
+ *   1. Spam checks: honeypot field, minimum fill time, Cloudflare Turnstile
+ *      (siteverify), per-IP rate limit.
  *   2. Validates the email address and the form's required fields.
  *   3. Emails the lead through Brevo's API (FORM_RECIPIENTS secret).
  *   4. Saves every lead to the D1 database "acr-leads" (table `leads`),
@@ -25,7 +26,9 @@
  *   Secrets (Cloudflare dashboard → Worker → Settings → Variables and Secrets):
  *     BREVO_API_KEY     Brevo API key (xkeysib-...)
  *     FORM_RECIPIENTS   comma-separated addresses that receive leads
- *   Plain variables (wrangler.jsonc → vars): FROM_EMAIL, FROM_NAME, SUBJECT
+ *     TURNSTILE_SECRET  Turnstile widget secret (site key is in src/config/site.ts)
+ *   Plain variables (wrangler.jsonc → vars): FROM_EMAIL, FROM_NAME, SUBJECT,
+ *     TURNSTILE_HOSTNAMES (comma-separated hostnames the forms may be sent from)
  * ---------------------------------------------------------------------------
  */
 
@@ -54,6 +57,7 @@ const MIN_SECONDS = 3; // reject forms completed faster than this
 const RATE_LIMIT = 5; // max leads per IP...
 const RATE_WINDOW = 600; // ...within this many seconds (10 minutes)
 const THANK_YOU = '/thank-you/';
+const TURNSTILE_ACTION = 'contact'; // data-action on every ContactForm widget
 
 /** Google Search Console HTML-file verification (must be served as-is, no redirect). */
 const GSC_FILE = 'google367b99eadf64fbc7.html';
@@ -137,8 +141,14 @@ async function handleForm(request, env) {
   const started = parseInt(field('started_at'), 10) || 0;
   if (started > 0 && now - started < MIN_SECONDS) return respond(true, 'Thank you!');
 
-  // 3. Rate limit per IP, counted from the leads already saved in D1.
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+
+  // 3. Cloudflare Turnstile. Fails closed: no valid token, no lead.
+  if (!(await verifyTurnstile(env, field('cf-turnstile-response'), ip))) {
+    return respond(false, 'We could not confirm you are not a robot. Please reload the page and try again.', 403);
+  }
+
+  // 4. Rate limit per IP, counted from the leads already saved in D1.
   if (env.DB) {
     try {
       const row = await env.DB.prepare(
@@ -234,6 +244,52 @@ async function handleForm(request, env) {
     return respond(false, 'Sorry, your message could not be sent.', 500);
   }
   return respond(true, 'Thank you! Your message has been received.');
+}
+
+/**
+ * Check a Turnstile token with Cloudflare's siteverify API. True only when the
+ * token is valid, came from a ContactForm widget (action) and from one of our
+ * own hostnames (TURNSTILE_HOSTNAMES). Any error counts as a failure.
+ */
+async function verifyTurnstile(env, token, ip) {
+  const hostnames = new Set(
+    (env.TURNSTILE_HOSTNAMES || '')
+      .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean),
+  );
+  if (!env.TURNSTILE_SECRET || hostnames.size === 0) {
+    console.error('[ACR forms] TURNSTILE_SECRET or TURNSTILE_HOSTNAMES is not set; rejecting submission.');
+    return false;
+  }
+  if (!token || token.length > 2048) return false;
+
+  let result;
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(10_000),
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: ip }),
+    });
+    if (!res.ok) throw new Error(`siteverify HTTP ${res.status}`);
+    result = await res.json();
+  } catch (err) {
+    console.error('[ACR forms] Turnstile siteverify failed:', err);
+    return false;
+  }
+  // Cloudflare's always-pass test keys (local testing only) return no action.
+  const actionOk = result.action === TURNSTILE_ACTION || result.metadata?.result_with_testing_key === true;
+  if (result.success === true && actionOk && hostnames.has(result.hostname)) {
+    return true;
+  }
+  console.warn('[ACR forms] Turnstile rejected:', JSON.stringify({
+    success: result.success,
+    errors: result['error-codes'],
+    action: result.action,
+    hostname: result.hostname,
+  }));
+  return false;
 }
 
 /** Send a plain-text email with Brevo's transactional API. */

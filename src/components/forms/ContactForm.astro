@@ -17,12 +17,16 @@
  *  - With JavaScript (src/scripts/forms.ts) it submits in the background and
  *    shows a success message inline. Without JavaScript it still works:
  *    the PHP script redirects to /thank-you/.
- *  - Spam protection: a hidden "honeypot" field plus a minimum fill time.
+ *  - Spam protection: a hidden "honeypot" field, a minimum fill time and a
+ *    Cloudflare Turnstile check (action "contact"). forms.ts loads Turnstile
+ *    the first time a visitor uses a form; the Worker verifies the token.
  *
  * To change a field's label or placeholder, edit the FIELDS object below.
  * Field `name`s must match what submit.php expects (it emails all fields).
  * ---------------------------------------------------------------------------
  */
+import { SITE, IS_DEMO } from '@/config/site';
+
 type Field = {
   name: string;
   label: string;
@@ -131,11 +135,14 @@ const fields = FIELDS[variant];
         </div>
       ))
     }
+    {/* Turnstile widget slot (left out of the PHP demo copy, which cannot verify it). */}
+    {!IS_DEMO && <div class="field full turnstile-slot" data-turnstile data-sitekey={SITE.turnstileSiteKey} data-action="contact" />}
     <div class="field full">
       <button type="submit" class="btn btn--lg btn--block">{SETTINGS.submit}</button>
     </div>
   </div>
   <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+  {!IS_DEMO && <noscript><p class="form-note">Please turn on JavaScript to send this form, or call us at {SITE.phone.display}.</p></noscript>}
   <p class="form-note">Your information is kept confidential and never shared or sold.</p>
 </form>
 
@@ -146,5 +153,6 @@ const fields = FIELDS[variant];
   .on-dark .form-heading { color: var(--white); }
   .on-dark .field label { color: #dfe5ee; }
   .on-dark .form-note { color: #9fb0c6; }
+  .turnstile-slot:empty { display: none; }
   button[disabled] { opacity: 0.7; cursor: progress; transform: none; }
 </style>

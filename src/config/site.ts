@@ -36,6 +36,13 @@ export const SITE = {
   phone: { display: '864-504-5326', tel: '+18645045326' },
 
   /**
+   * Cloudflare Turnstile site key (public) for the contact forms. The matching
+   * secret is the TURNSTILE_SECRET Worker secret. PUBLIC_TURNSTILE_SITEKEY
+   * overrides it for local testing with Cloudflare's test keys.
+   */
+  turnstileSiteKey: (import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined) || '0x4AAAAAAG0D29WnVxrGhkmM',
+
+  /**
    * Physical address. Leave fields empty to omit the address from schema.
    * If ACR has a public office address, fill it in: it strengthens local SEO.
    */
