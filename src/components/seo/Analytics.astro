@@ -4,35 +4,20 @@
  * ---------------------------------------------------------------------------
  * ANALYTICS & SITE VERIFICATION
  *
- * Fill in the IDs below and the matching tags are added to every page.
- * Leave a value empty ('') to disable it.
+ * GOOGLE ANALYTICS 4 (G-52JLFGYWJN) RUNS THROUGH CLOUDFLARE ZARAZ, not gtag.js:
+ * Cloudflare dashboard → acrvideoproductions.com → Zaraz → Tools → Google
+ * Analytics 4. No Google script loads in the browser; Cloudflare sends the
+ * pageviews and events to GA4. Forms send "generate_lead" and the e-book
+ * popup "file_download" with zaraz.track() (src/scripts/forms.ts, popups.ts).
  *
- *  - GA4_ID:  Google Analytics 4 Measurement ID, e.g. 'G-XXXXXXXXXX'
+ * Verification tags (leave a value empty ('') to disable it):
  *  - GSC_VERIFICATION: Google Search Console "HTML tag" content value
  *  - BING_VERIFICATION: Bing Webmaster Tools msvalidate.01 content value
- *
- * Form submissions fire a GA4 "generate_lead" event automatically
- * (see src/scripts/forms.ts), so you can track conversions.
  * ---------------------------------------------------------------------------
  */
-const GA4_ID = 'G-52JLFGYWJN';
 const GSC_VERIFICATION = '';
 const BING_VERIFICATION = '';
 ---
 
 {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
 {BING_VERIFICATION && <meta name="msvalidate.01" content={BING_VERIFICATION} />}
-{
-  GA4_ID && (
-    <>
-      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} />
-      <script is:inline define:vars={{ GA4_ID }}>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        window.gtag = gtag;
-        gtag('js', new Date());
-        gtag('config', GA4_ID);
-      </script>
-    </>
-  )
-}

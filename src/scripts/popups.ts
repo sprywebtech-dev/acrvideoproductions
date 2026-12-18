@@ -90,6 +90,6 @@ document.addEventListener('click', (e) => {
 // Track e-book downloads in Google Analytics (if installed).
 document.querySelectorAll('[data-ebook-download]').forEach((a) =>
   a.addEventListener('click', () => {
-    (window as any).gtag?.('event', 'file_download', { file_name: 'box-office-verdict.pdf' });
+    (window as any).zaraz?.track('file_download', { file_name: 'box-office-verdict.pdf' }); // GA4 via Cloudflare Zaraz
   }),
 );

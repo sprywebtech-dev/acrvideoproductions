@@ -150,7 +150,7 @@ forms.forEach((form) => {
       form.reset();
       if (startedAt) startedAt.value = String(Math.floor(Date.now() / 1000));
       const formName = (form.elements.namedItem('form_name') as HTMLInputElement | null)?.value;
-      (window as any).gtag?.('event', 'generate_lead', { form_name: formName });
+      (window as any).zaraz?.track('generate_lead', { form_name: formName }); // GA4 via Cloudflare Zaraz
     } catch (err) {
       setStatus(
         'error',
