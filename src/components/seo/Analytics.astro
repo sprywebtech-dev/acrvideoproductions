@@ -9,6 +9,13 @@
  * Analytics 4. No Google script loads in the browser; Cloudflare sends the
  * pageviews and events to GA4. Forms send "generate_lead" and the e-book
  * popup "file_download" with zaraz.track() (src/scripts/forms.ts, popups.ts).
+ * (Zaraz is called "Web Tag Management" in the dashboard: Tag Setup tab, tool
+ * list further down the page.)
+ *
+ * Zaraz's auto-injection does not reach pages served from Worker static
+ * assets, so the script below loads it manually (Zaraz → Settings →
+ * Auto-inject must stay OFF to avoid double counting). Only on the real
+ * domain: /cdn-cgi/zaraz/ does not exist on workers.dev or localhost.
  *
  * Verification tags (leave a value empty ('') to disable it):
  *  - GSC_VERIFICATION: Google Search Console "HTML tag" content value
@@ -21,3 +28,11 @@ const BING_VERIFICATION = '';
 
 {GSC_VERIFICATION && <meta name="google-site-verification" content={GSC_VERIFICATION} />}
 {BING_VERIFICATION && <meta name="msvalidate.01" content={BING_VERIFICATION} />}
+<script is:inline>
+  if (/(^|\.)acrvideoproductions\.com$/.test(location.hostname)) {
+    const z = document.createElement('script');
+    z.src = '/cdn-cgi/zaraz/i.js';
+    z.referrerPolicy = 'origin';
+    document.head.appendChild(z);
+  }
+</script>
